@@ -174,7 +174,9 @@ class Library : public QObject {
     Q_INVOKABLE QString projectRole(const QString &projectId);
     Q_INVOKABLE QString boardRole(const QString &boardId);
     // The people with a role, then your other contacts (who can be added), each
-    // {key, name, fingerprint, role, you}.
+    // {key, name, fingerprint, role, you, via}. For a board, people who are members only
+    // through a project holding it come after the role holders, as "member" with `via`
+    // naming the project; elsewhere `via` is "".
     Q_INVOKABLE QVariantList projectPeople(const QString &projectId);
     // How many people have a role in the project, you included.
     Q_INVOKABLE int projectMemberCount(const QString &projectId);
@@ -242,7 +244,15 @@ class Library : public QObject {
   private:
     // Runs action, reporting a thrown error through errorOccurred; returns success.
     bool attempt(const std::function<void()> &action);
-    [[nodiscard]] QVariantList people(const AccessState &state);
+    // Someone with a role in a project that holds a board, and so a member of the board.
+    struct ProjectGrant {
+        QByteArray key;
+        QString name;
+        QString project;
+    };
+    [[nodiscard]] QVariantList people(const AccessState &state,
+                                      const std::vector<ProjectGrant> &grants = {});
+    [[nodiscard]] std::vector<ProjectGrant> projectGrants(const QUuid &boardId) const;
     [[nodiscard]] QString nameOf(const QByteArray &key, const AccessState &state) const;
     void closeRemovedBoards();
     // Adds someone to your known people unless they are already there.

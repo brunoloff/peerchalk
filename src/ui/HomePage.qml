@@ -59,11 +59,9 @@ Item {
 
                 ProjectHeader {
                     Layout.fillWidth: true
-                    onMembersRequested: membersDialog.show(Library.currentProjectId, false)
+                    onSettingsRequested: settingsDialog.show(Library.currentProjectId, false)
                     onRequestsRequested: requestsDialog.open()
                     onNewBoardRequested: newBoardDialog.ask(qsTr("Untitled board"))
-                    onRenameRequested: renameProjectDialog.ask(Library.currentProjectName)
-                    onDeleteRequested: deleteProjectDialog.open()
                 }
 
                 TextField {
@@ -92,7 +90,6 @@ Item {
                         required property string boardId
                         required property string name
                         required property date edited
-                        required property bool admin
                         required property bool pending
 
                         width: grid.cellWidth
@@ -102,7 +99,6 @@ Item {
                             anchors.fill: parent
                             anchors.margins: 9
                             boardId: cell.boardId
-                            admin: cell.admin
                             pending: cell.pending
                             name: cell.name
                             edited: cell.edited
@@ -110,20 +106,7 @@ Item {
                                 if (!cell.pending)
                                     home.openBoard(cell.boardId);
                             }
-                            onRenameRequested: (boardId, name) => {
-                                renameBoardDialog.boardId = boardId;
-                                renameBoardDialog.ask(name);
-                            }
-                            onShareRequested: boardId => membersDialog.show(boardId, true)
-                            onDeleteRequested: (boardId, name) => {
-                                const admin = Library.isBoardAdmin(boardId);
-                                deleteBoardDialog.boardId = boardId;
-                                deleteBoardDialog.confirmText = admin ? qsTr("Delete") : qsTr("Remove");
-                                deleteBoardDialog.message = admin
-                                    ? qsTr("Delete the board “%1” for everyone? Its drawings are removed and cannot be recovered.").arg(name)
-                                    : qsTr("Remove the board “%1” from this device? You can join again with an invite.").arg(name);
-                                deleteBoardDialog.open();
-                            }
+                            onSettingsRequested: boardId => settingsDialog.show(boardId, true)
                         }
                     }
 
@@ -160,13 +143,6 @@ Item {
         placeholder: "peerchalk-invite:2:…"
         acceptText: qsTr("Join")
         onSubmitted: text => Library.joinInvite(text)
-    }
-
-    TextInputDialog {
-        id: renameProjectDialog
-
-        title: qsTr("Rename project")
-        onSubmitted: text => Library.renameProject(Library.currentProjectId, text)
     }
 
     ConfirmDialog {
@@ -207,6 +183,16 @@ Item {
         source: Qt.platform.os === "wasm" ? "" : "NativePdfFile.qml"
     }
 
+    function confirmBoardDelete(boardId: string, name: string) {
+        const admin = Library.isBoardAdmin(boardId);
+        deleteBoardDialog.boardId = boardId;
+        deleteBoardDialog.confirmText = admin ? qsTr("Delete") : qsTr("Remove");
+        deleteBoardDialog.message = admin
+            ? qsTr("Delete the board “%1” for everyone? Its drawings are removed and cannot be recovered.").arg(name)
+            : qsTr("Remove the board “%1” from this device? You can join again with an invite.").arg(name);
+        deleteBoardDialog.open();
+    }
+
     function pdfPicker(): var {
         return pdfStart.item;
     }
@@ -230,15 +216,6 @@ Item {
         }
     }
 
-    TextInputDialog {
-        id: renameBoardDialog
-
-        property string boardId
-
-        title: qsTr("Rename board")
-        onSubmitted: text => Library.renameBoard(boardId, text)
-    }
-
     ConfirmDialog {
         id: deleteBoardDialog
 
@@ -248,8 +225,15 @@ Item {
         onConfirmed: Library.removeBoard(boardId)
     }
 
-    MembersDialog {
-        id: membersDialog
+    AccessSettingsDialog {
+        id: settingsDialog
+
+        onDeleteRequested: (itemId, board, name) => {
+            if (board)
+                home.confirmBoardDelete(itemId, name);
+            else
+                deleteProjectDialog.open();
+        }
     }
 
     RequestsDialog {

@@ -137,6 +137,34 @@ TEST_F(LibraryTest, TheAdminSetsRolesAndOwnersAddMembers) {
     EXPECT_EQ(alice.projectRole(project), QStringLiteral("owner"));
 }
 
+TEST_F(LibraryTest, ProjectMembersAreListedAsBoardMembersThroughTheProject) {
+    QTemporaryDir second;
+    QTemporaryDir third;
+    Library alice(dir_.path());
+    Library bob(second.path());
+    Library carol(third.path());
+    const QString project = alice.createProject(QStringLiteral("Course"));
+    const QString board = alice.createBoard(QStringLiteral("Board"));
+    ASSERT_TRUE(alice.addContact(bob.contactCode()));
+    ASSERT_TRUE(alice.addContact(carol.contactCode()));
+    alice.setProjectRole(project, bob.userKey(), QStringLiteral("member"));
+    QVariantList people = alice.boardPeople(board);
+    ASSERT_EQ(people.size(), 3); // Alice, Bob through the project, Carol who could be added
+    EXPECT_EQ(people[0].toMap()["role"].toString(), QStringLiteral("admin"));
+    EXPECT_EQ(people[0].toMap()["via"].toString(), QString());
+    EXPECT_EQ(people[1].toMap()["key"].toString(), bob.userKey());
+    EXPECT_EQ(people[1].toMap()["role"].toString(), QStringLiteral("member"));
+    EXPECT_EQ(people[1].toMap()["via"].toString(), QStringLiteral("Course"));
+    EXPECT_EQ(people[2].toMap()["key"].toString(), carol.userKey());
+    EXPECT_EQ(people[2].toMap()["role"].toString(), QStringLiteral("none"));
+    // A role on the board itself is shown instead of the project's.
+    alice.setBoardRole(board, bob.userKey(), QStringLiteral("owner"));
+    people = alice.boardPeople(board);
+    ASSERT_EQ(people.size(), 3);
+    EXPECT_EQ(people[1].toMap()["role"].toString(), QStringLiteral("owner"));
+    EXPECT_EQ(people[1].toMap()["via"].toString(), QString());
+}
+
 TEST_F(LibraryTest, BoardsCanJoinMoreProjects) {
     Library alice(dir_.path());
     const QString first = alice.createProject(QStringLiteral("First"));

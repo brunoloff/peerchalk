@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <set>
 #include <stdexcept>
 
 namespace peerchalk {
@@ -38,12 +39,14 @@ Role parseRole(const QString &name) {
     return static_cast<Role>(it - roleNames.begin());
 }
 
-QVariantMap person(const QByteArray &key, const QString &name, Role role, bool you) {
+QVariantMap person(const QByteArray &key, const QString &name, Role role, bool you,
+                   const QString &via = {}) {
     return {{"key", QString::fromLatin1(key.toHex())},
             {"name", name},
             {"fingerprint", formatFingerprint(key)},
             {"role", roleName(role)},
-            {"you", you}};
+            {"you", you},
+            {"via", via}};
 }
 
 } // namespace
@@ -60,17 +63,38 @@ QString Library::nameOf(const QByteArray &key, const AccessState &state) const {
     return named != state.names.end() && !named->second.isEmpty() ? named->second : tr("Someone");
 }
 
-// The admin, owners and members (highest role first), then contacts without a role.
-QVariantList Library::people(const AccessState &state) {
+// The admin, owners and members (highest role first), then people who reach a board only
+// through one of its projects (as members, with `via` naming the project), then contacts
+// without access.
+QVariantList Library::people(const AccessState &state, const std::vector<ProjectGrant> &grants) {
     std::vector<std::pair<QByteArray, Role>> holders(state.roles.begin(), state.roles.end());
     std::ranges::stable_sort(holders, std::greater{}, &std::pair<QByteArray, Role>::second);
     QVariantList result;
     for (const auto &[key, role] : holders)
         result.append(person(key, nameOf(key, state), role, key == workspace_.user()));
+    std::set<QByteArray> listed;
+    for (const ProjectGrant &grant : grants)
+        if (state.role(grant.key) == Role::None && listed.insert(grant.key).second)
+            result.append(person(grant.key, grant.name, Role::Member,
+                                 grant.key == workspace_.user(), grant.project));
     for (const Contact &contact : identity_.contacts())
-        if (state.role(contact.signingKey) == Role::None)
+        if (state.role(contact.signingKey) == Role::None && !listed.contains(contact.signingKey))
             result.append(person(contact.signingKey, contact.name, Role::None, false));
     return result;
+}
+
+// Everyone with a role in a project that holds the board.
+std::vector<Library::ProjectGrant> Library::projectGrants(const QUuid &boardId) const {
+    std::vector<ProjectGrant> grants;
+    for (const ProjectEntry &project : workspace_.projects()) {
+        if (project.deleted() ||
+            std::ranges::find(project.state.boards, boardId) == project.state.boards.end())
+            continue;
+        for (const auto &[key, role] : project.state.roles)
+            if (role >= Role::Member)
+                grants.push_back({key, nameOf(key, project.state), project.name()});
+    }
+    return grants;
 }
 
 QString Library::projectRole(const QString &projectId) {
@@ -99,7 +123,10 @@ int Library::projectMemberCount(const QString &projectId) {
 
 QVariantList Library::boardPeople(const QString &boardId) {
     QVariantList result;
-    attempt([&] { result = people(workspace_.board(parseId(boardId)).state); });
+    attempt([&] {
+        const QUuid id = parseId(boardId);
+        result = people(workspace_.board(id).state, projectGrants(id));
+    });
     return result;
 }
 

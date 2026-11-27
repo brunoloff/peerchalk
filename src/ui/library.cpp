@@ -55,7 +55,7 @@ Library::Library(const QString &directory, QObject *parent)
       saveTimer_(new QTimer(this)),
       projects_(new RowModel({"projectId", "name", "colorIndex", "boardCount", "admin", "pending"},
                              this)),
-      boards_(new RowModel({"boardId", "name", "edited", "admin", "pending"}, this)),
+      boards_(new RowModel({"boardId", "name", "edited", "pending"}, this)),
       contacts_(new RowModel({"key", "name", "fingerprint", "verification"}, this)) {
     saveTimer_->setSingleShot(true);
     saveTimer_->setInterval(500);
@@ -145,7 +145,6 @@ void Library::refreshBoards() {
         rows.append({{"boardId", idText(board->id)},
                      {"name", board->name()},
                      {"edited", board->edited},
-                     {"admin", workspace_.boardRole(board->id, workspace_.user()) >= Role::Owner},
                      {"pending", !workspace_.mayAccessBoard(workspace_.user(), board->id)}});
     }
     boards_->setRows(std::move(rows));

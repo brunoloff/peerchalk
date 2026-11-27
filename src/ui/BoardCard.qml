@@ -11,12 +11,9 @@ AbstractButton {
     required property string name
     required property date edited
 
-    required property bool admin // you own the board
     required property bool pending
 
-    signal renameRequested(string boardId, string name)
-    signal shareRequested(string boardId)
-    signal deleteRequested(string boardId, string name)
+    signal settingsRequested(string boardId)
 
     hoverEnabled: true
     Accessible.name: qsTr("Open board %1").arg(card.name)
@@ -77,33 +74,12 @@ AbstractButton {
             }
 
             RailButton {
+                objectName: "boardSettings"
                 implicitWidth: 36
                 implicitHeight: 36
-                text: qsTr("Board options")
-                iconPath: Icons.more
-                onClicked: menu.popup()
-
-                PaperMenu {
-                    id: menu
-
-                    PaperMenuItem {
-                        text: card.admin ? qsTr("Share and projects…") : qsTr("Who has access…")
-                        enabled: !card.pending
-                        onTriggered: card.shareRequested(card.boardId)
-                    }
-
-                    PaperMenuItem {
-                        text: qsTr("Rename…")
-                        enabled: Library.isBoardAdmin(card.boardId)
-                        onTriggered: card.renameRequested(card.boardId, card.name)
-                    }
-
-                    PaperMenuItem {
-                        text: Library.isBoardAdmin(card.boardId) ? qsTr("Delete for everyone…") : qsTr("Remove from this device…")
-                        destructive: true
-                        onTriggered: card.deleteRequested(card.boardId, card.name)
-                    }
-                }
+                text: qsTr("Settings for %1").arg(card.name)
+                iconPath: Icons.settings
+                onClicked: card.settingsRequested(card.boardId)
             }
         }
     }

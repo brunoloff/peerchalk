@@ -22,11 +22,9 @@ RowLayout {
         return canManage ? Network.joinRequests(Library.currentProjectId).length : 0;
     }
 
-    signal membersRequested()
+    signal settingsRequested()
     signal requestsRequested()
     signal newBoardRequested()
-    signal renameRequested()
-    signal deleteRequested()
 
     spacing: 12
 
@@ -56,29 +54,6 @@ RowLayout {
         }
     }
 
-    RailButton {
-        visible: !header.isShared
-        text: qsTr("Project options")
-        iconPath: Icons.more
-        onClicked: menu.popup()
-
-        PaperMenu {
-            id: menu
-
-            PaperMenuItem {
-                text: qsTr("Rename…")
-                enabled: Library.currentProjectIsAdmin
-                onTriggered: header.renameRequested()
-            }
-
-            PaperMenuItem {
-                text: Library.currentProjectIsAdmin ? qsTr("Delete for everyone…") : qsTr("Leave project…")
-                destructive: true
-                onTriggered: header.deleteRequested()
-            }
-        }
-    }
-
     PaperButton {
         visible: header.requestCount > 0
         primary: true
@@ -89,7 +64,15 @@ RowLayout {
     PaperButton {
         visible: !header.isShared && !Library.currentProjectPending
         text: header.canManage ? qsTr("People & invite") : qsTr("People")
-        onClicked: header.membersRequested()
+        onClicked: header.settingsRequested()
+    }
+
+    RailButton {
+        objectName: "projectSettings"
+        visible: !header.isShared
+        text: qsTr("Project settings")
+        iconPath: Icons.settings
+        onClicked: header.settingsRequested()
     }
 
     PaperButton {
