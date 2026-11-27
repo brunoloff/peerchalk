@@ -61,16 +61,10 @@ RowLayout {
         onClicked: header.requestsRequested()
     }
 
-    PaperButton {
-        visible: !header.isShared && !Library.currentProjectPending
-        text: header.canManage ? qsTr("People & invite") : qsTr("People")
-        onClicked: header.settingsRequested()
-    }
-
     RailButton {
         objectName: "projectSettings"
         visible: !header.isShared
-        text: qsTr("Project settings")
+        text: qsTr("Project settings, people and invites")
         iconPath: Icons.settings
         onClicked: header.settingsRequested()
     }
