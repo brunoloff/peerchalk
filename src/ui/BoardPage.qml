@@ -131,6 +131,7 @@ Item {
             canvas: canvas
             visible: canvas.pageBoard
             touch: page.phone
+            onRenameHeading: (columnId, text) => pageChrome.renameHeading(columnId, text)
             onRenameSubheading: (columnId, itemId, text) =>
                                 pageChrome.renameSubheading(columnId, itemId, text)
             onAddSubheadingRequested: (columnId, before) => pageChrome.addSubheading(columnId, before)

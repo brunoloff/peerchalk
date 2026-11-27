@@ -31,6 +31,11 @@ Item {
         return pdfFiles.item;
     }
 
+    function renameHeading(columnId: string, title: string) {
+        headingDialog.columnId = columnId;
+        headingDialog.ask(title);
+    }
+
     function renameSubheading(columnId: string, itemId: string, text: string) {
         subheadingDialog.columnId = columnId;
         subheadingDialog.itemId = itemId;
@@ -87,10 +92,7 @@ Item {
         anchors.right: parent.right
         y: Theme.gap + 60
         canvas: chrome.canvas
-        onRenameRequested: (columnId, title) => {
-            headingDialog.columnId = columnId;
-            headingDialog.ask(title);
-        }
+        onRenameRequested: (columnId, title) => chrome.renameHeading(columnId, title)
         onImportRequested: before => chrome.importPdf(before)
         onExportRequested: (columnId, title) => chrome.exportColumn(columnId, title)
         onDeleteRequested: (columnId, title) => {
@@ -147,6 +149,7 @@ Item {
 
         property string columnId
 
+        objectName: "headingDialog"
         title: qsTr("Rename heading")
         placeholder: qsTr("Heading")
         onSubmitted: text => chrome.canvas.setColumnTitle(columnId, text)

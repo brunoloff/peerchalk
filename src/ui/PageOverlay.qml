@@ -12,7 +12,8 @@ Item {
 
     required property BoardCanvas canvas
     property bool touch: false // no hover: the gaps show their controls all the time
-    // Asks for a subheading's new text; the board page shows the dialog.
+    // Asks for a column heading's or a subheading's new text; the board page shows the dialog.
+    signal renameHeading(string columnId, string text)
     signal renameSubheading(string columnId, string itemId, string text)
     // Asks for a new subheading's text, to add it before the item `before` ("" at the end).
     signal addSubheadingRequested(string columnId, string before)
@@ -192,6 +193,33 @@ Item {
                     width: itemWidth * overlay.canvas.zoom
                     height: itemHeight * overlay.canvas.zoom
                     onSubheadingRequested: overlay.addSubheadingRequested(columnId, itemId)
+                }
+            }
+
+            DelegateChoice {
+                roleValue: "heading"
+
+                Item {
+                    id: headingControls
+
+                    required property string columnId
+                    required property string label
+                    required property real itemX
+                    required property real itemY
+                    required property real itemWidth
+                    required property real itemHeight
+
+                    objectName: "headingControls"
+                    x: itemX * overlay.canvas.zoom + overlay.offsetX
+                    y: itemY * overlay.canvas.zoom + overlay.offsetY
+                    width: itemWidth * overlay.canvas.zoom
+                    height: itemHeight * overlay.canvas.zoom
+                    visible: overlay.editable
+
+                    TapHandler {
+                        onDoubleTapped: overlay.renameHeading(headingControls.columnId,
+                                                              headingControls.label)
+                    }
                 }
             }
 
