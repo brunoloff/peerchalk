@@ -10,6 +10,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QVariantList>
@@ -132,6 +133,15 @@ TEST_F(MainWindowTest, PageBoardsShowTheirColumnsAndChangeThroughTheCanvas) {
     openEveryDialog(window_);
     for (const QQmlError &warning : warnings_)
         ADD_FAILURE() << warning.toString().toStdString();
+}
+
+TEST_F(MainWindowTest, HavingNoProjectReportsNoError) {
+    QSignalSpy errors(library_, &Library::errorOccurred);
+    const QString project = library_->createProject(QStringLiteral("Project"));
+    library_->removeProject(project); // back to no project at all
+    ASSERT_TRUE(library_->currentProjectId().isEmpty());
+    QCoreApplication::processEvents();
+    EXPECT_EQ(errors.count(), 0) << errors.value(0).value(0).toString().toStdString();
 }
 
 TEST_F(MainWindowTest, NewBoardsArePageBoardsUnlessChosenOtherwise) {

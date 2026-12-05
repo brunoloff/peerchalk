@@ -24,6 +24,7 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         color: Theme.muted
+        font.pixelSize: 13
         text: qsTr("Anyone with this link becomes a member while an owner is online. Members can draw only while an owner is connected.")
     }
 

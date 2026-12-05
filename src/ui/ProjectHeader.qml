@@ -9,7 +9,9 @@ RowLayout {
     readonly property bool isShared: Library.currentProjectId === Library.sharedId
     readonly property int memberCount: {
         Library.workspaceRevision; // re-evaluate when members change
-        return isShared ? 0 : Library.projectMemberCount(Library.currentProjectId);
+        // With no project selected there is nothing to count, and asking would report an error.
+        return isShared || Library.currentProjectId.length === 0 ? 0
+            : Library.projectMemberCount(Library.currentProjectId);
     }
 
     readonly property string myRole: {
