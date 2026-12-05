@@ -24,6 +24,12 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.1" date="2026-12-05">
+      <description>
+        <p>One settings dialog per board and project, with clearer role buttons; project
+        members show as members of its boards; column headings rename on double-click.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-11-26">
       <description>
         <p>Every board has a connection button that shows whether you reach the others and,

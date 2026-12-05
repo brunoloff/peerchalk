@@ -1,6 +1,18 @@
 A whiteboard that people share directly, computer to computer, with no account and no server
 holding the boards. You can also [try it in the browser](https://brunoloff.github.io/peerchalk/).
 
+## New in 0.4.1
+
+- Each board and project has one settings dialog, opened from the cog on its card or beside
+  the project's name. It holds the name, people asking to join, everyone's role, people
+  you know who could be added, the invite and link, a board's projects, and deleting or
+  leaving.
+- Roles are four buttons per person (member, owner, admin, remove), with the current one
+  highlighted. Removing someone and handing over the admin role ask first.
+- Members of a project now show as members of its boards, instead of as having no access.
+- Double-click a column heading on a page board to rename it; on phones this is now the way.
+- A fresh start no longer shows an "Unknown item" message.
+
 ## New in 0.4.0
 
 - Every board has a connection button beside its name. Its dot shows at a glance whether
