@@ -94,6 +94,7 @@ void BoardCanvas::refreshPages() {
     const bool wasPageBoard = pageBoard_;
     pageBoard_ = board().pages().kind() == BoardKind::Pages;
     pageMap_.refresh(board().pages());
+    pruneSelectedPages();
     startViewPending_ = startViewPending_ || (pageBoard_ && !wasPageBoard);
     showStartOfPages();
 }
@@ -244,6 +245,7 @@ void BoardCanvas::appendPageSheets(PdfTextureNode *parent) const {
         transform->appendChildNode(
             createDotsNode(pattern.dots, dotPixels / viewport_.scale(), patternDotColor));
     appendCurrentPageOutline(transform);
+    appendSelectedPageOutlines(transform);
     parent->appendChildNode(transform);
 }
 

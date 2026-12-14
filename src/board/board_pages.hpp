@@ -80,6 +80,12 @@ class BoardPages {
     // to that same item at the same moment is lost.
     void moveItem(const std::string &fromColumn, const std::string &itemId,
                   const std::string &toColumn, const std::string &before);
+    // Moves the given items of a column one place up (towards the start) or down, as one undo
+    // step. Neighbours among them move together, past the item beside them; those already at
+    // that end stay. Returns whether anything moved.
+    bool shiftItems(const std::string &columnId, const std::set<std::string> &itemIds, bool up);
+    // Removes several items of a column as one undo step.
+    void removeItems(const std::string &columnId, const std::set<std::string> &itemIds);
     // Moves a column before the column `before` (or last), the same way.
     void moveColumn(const std::string &columnId, const std::string &before);
 

@@ -31,6 +31,17 @@ Item {
         return pdfFiles.item;
     }
 
+    // One page goes at once (undo brings it back); several ask first.
+    function deleteChosenPages() {
+        const count = chrome.canvas.selectedPages.length;
+        if (count === 1) {
+            chrome.canvas.removeSelectedPages();
+            return;
+        }
+        deletePagesDialog.message = qsTr("Delete %1 pages and what is written on them?").arg(count);
+        deletePagesDialog.open();
+    }
+
     function renameHeading(columnId: string, title: string) {
         headingDialog.columnId = columnId;
         headingDialog.ask(title);
@@ -169,6 +180,36 @@ Item {
             else
                 chrome.canvas.setSubheadingText(columnId, itemId, text);
         }
+    }
+
+    PageSelectionBar {
+        objectName: "pageSelectionBar"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 20
+        canvas: chrome.canvas
+        onDeleteRequested: chrome.deleteChosenPages()
+    }
+
+    Shortcut {
+        sequences: ["Delete", "Backspace"]
+        enabled: chrome.visible && chrome.canvas.selectedPages.length > 0
+        onActivated: chrome.deleteChosenPages()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: chrome.visible && chrome.canvas.selectedPages.length > 0
+        onActivated: chrome.canvas.clearPageSelection()
+    }
+
+    ConfirmDialog {
+        id: deletePagesDialog
+
+        objectName: "deletePagesDialog"
+        title: qsTr("Delete pages")
+        confirmText: qsTr("Delete pages")
+        onConfirmed: chrome.canvas.removeSelectedPages()
     }
 
     ConfirmDialog {

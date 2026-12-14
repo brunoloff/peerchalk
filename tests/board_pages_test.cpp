@@ -96,6 +96,28 @@ TEST_F(BoardPagesTest, InsertsPagesAndSubheadingsWhereAsked) {
     EXPECT_TRUE(pages().insertItem("no such column", {}, ColumnItemKind::Page).empty());
 }
 
+TEST_F(BoardPagesTest, ShiftsAndRemovesSeveralPagesAsOneStep) {
+    const std::string id = column().id;
+    const std::string a = firstPage();
+    const std::string b = pages().insertItem(id, {}, ColumnItemKind::Page);
+    const std::string c = pages().insertItem(id, {}, ColumnItemKind::Page);
+    const std::string d = pages().insertItem(id, {}, ColumnItemKind::Page);
+    pages().addStroke(c, strokeAt(3.0F, 3.0F));
+    EXPECT_TRUE(pages().shiftItems(id, {b, c}, true)); // neighbours move together
+    EXPECT_EQ(itemIds(column()), (std::vector<std::string>{b, c, a, d}));
+    EXPECT_FALSE(pages().shiftItems(id, {b, c}, true)); // already at the top
+    EXPECT_TRUE(pages().shiftItems(id, {b, a}, false)); // two runs, each one place down
+    EXPECT_EQ(itemIds(column()), (std::vector<std::string>{c, b, d, a}));
+    EXPECT_EQ(pages().strokes(c).size(), 1U);
+    ASSERT_TRUE(board_.undo());
+    EXPECT_EQ(itemIds(column()), (std::vector<std::string>{b, c, a, d}));
+    pages().removeItems(id, {b, d, "no such page"});
+    EXPECT_EQ(itemIds(column()), (std::vector<std::string>{c, a}));
+    ASSERT_TRUE(board_.undo());
+    EXPECT_EQ(itemIds(column()), (std::vector<std::string>{b, c, a, d}));
+    EXPECT_FALSE(pages().shiftItems("no such column", {a}, true));
+}
+
 TEST_F(BoardPagesTest, MovesPagesWithinAndAcrossColumnsKeepingTheirStrokes) {
     const std::string columnId = column().id;
     const std::string first = firstPage();

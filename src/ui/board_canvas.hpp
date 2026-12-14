@@ -63,6 +63,8 @@ class BoardCanvas : public QQuickItem {
     // The outline of a page board: per column {columnId, itemId: "", text, level: 1, pages}
     // followed by its subheadings {columnId, itemId, text, level: 2}.
     Q_PROPERTY(QVariantList pageOutline READ pageOutline NOTIFY strokesChanged)
+    // Page boards: the ids of the pages chosen to move or delete together.
+    Q_PROPERTY(QStringList selectedPages READ selectedPages NOTIFY selectedPagesChanged)
     Q_PROPERTY(int strokeCount READ strokeCount NOTIFY strokesChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY strokesChanged)
     // Panning and zooming only; a stroke already being drawn may finish.
@@ -99,6 +101,7 @@ class BoardCanvas : public QQuickItem {
     [[nodiscard]] bool showCurrentPage() const { return showCurrentPage_; }
     void setShowCurrentPage(bool show);
     [[nodiscard]] QVariantList pageOutline() const;
+    [[nodiscard]] QStringList selectedPages() const;
     // What of a page board is in view and around it, for drawing.
     [[nodiscard]] PageView pageView() const;
     [[nodiscard]] int strokeCount() const;
@@ -165,6 +168,15 @@ class BoardCanvas : public QQuickItem {
     // Moves the view to an item of a column, keeping the zoom unless the column is wider.
     Q_INVOKABLE void showItem(const QString &columnId, const QString &itemId);
 
+    // Choosing pages (board_canvas_page_selection.cpp). selectPage adds a page or takes it
+    // out again; with `range` it adds every page from the one chosen last up to this one,
+    // when both are in one column. Moving shifts the chosen pages one place within their
+    // columns; each move or removal is one undo step per column.
+    Q_INVOKABLE void selectPage(const QString &pageId, bool range);
+    Q_INVOKABLE void clearPageSelection();
+    Q_INVOKABLE void moveSelectedPages(bool up);
+    Q_INVOKABLE void removeSelectedPages();
+
     // Ends the undo step of a change made in several parts, such as a drag.
     Q_INVOKABLE void endTextBoxChange();
     void setTextBoxBody(const QString &id, const RichText &body);
@@ -181,6 +193,7 @@ class BoardCanvas : public QQuickItem {
     void topInsetChanged();
     void currentPageChanged();
     void showCurrentPageChanged();
+    void selectedPagesChanged();
     void strokesChanged();
     void viewChanged();
     void textBoxesChanged();
@@ -241,6 +254,8 @@ class BoardCanvas : public QQuickItem {
     void appendPageSheets(PdfTextureNode *parent) const;
     void updateCurrentPage();
     void appendCurrentPageOutline(QSGNode *parent) const;
+    void pruneSelectedPages();
+    void appendSelectedPageOutlines(QSGNode *parent) const;
     // Asks the document's PDF renderer for the PDF pages in and near the view.
     void requestPdfPages();
     // PDFs may have reached this device: pages waiting for them are shown again.
@@ -267,6 +282,8 @@ class BoardCanvas : public QQuickItem {
     QString currentPageId_;
     bool showCurrentPage_{false};
     PageMap pageMap_;
+    std::set<std::string> selectedPages_;
+    std::string lastSelectedPage_;
     std::vector<TextBox> placedBoxes_;
     std::set<std::string> nearbyPages_; // page boards: whose text boxes QML has
     PageOverlayModel overlay_;

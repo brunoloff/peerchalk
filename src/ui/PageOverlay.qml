@@ -288,23 +288,58 @@ Item {
             DelegateChoice {
                 roleValue: "page"
 
-                PdfWaitingPill {
+                Item { // fills the overlay; its children place themselves on the page
+                    id: pageControls
+
+                    required property string itemId
+                    required property int number
                     required property bool waiting
                     required property string blob
                     required property real itemX
                     required property real itemY
                     required property real itemWidth
                     required property real itemHeight
-
-                    // The middle of the part of the page on screen.
-                    readonly property real shownTop: Math.max(0, itemY * overlay.canvas.zoom + overlay.offsetY)
+                    readonly property real pageLeft: itemX * overlay.canvas.zoom + overlay.offsetX
+                    readonly property real pageTop: itemY * overlay.canvas.zoom + overlay.offsetY
+                    // The part of the page on screen.
+                    readonly property real shownTop: Math.max(0, pageTop)
                     readonly property real shownBottom: Math.min(overlay.height,
                         (itemY + itemHeight) * overlay.canvas.zoom + overlay.offsetY)
 
-                    visible: waiting && itemWidth * overlay.canvas.zoom > 160 && shownBottom - shownTop > 60
-                    hash: blob
-                    x: (itemX + itemWidth / 2) * overlay.canvas.zoom + overlay.offsetX - width / 2
-                    y: (shownTop + shownBottom) / 2 - height / 2
+                    width: overlay.width
+                    height: overlay.height
+
+                    PdfWaitingPill {
+                        visible: pageControls.waiting && pageControls.itemWidth * overlay.canvas.zoom > 160
+                            && pageControls.shownBottom - pageControls.shownTop > 60
+                        hash: pageControls.blob
+                        x: pageControls.pageLeft + pageControls.itemWidth * overlay.canvas.zoom / 2 - width / 2
+                        y: (pageControls.shownTop + pageControls.shownBottom) / 2 - height / 2
+                    }
+
+                    Item { // the page and the strip beside it where its box sits
+                        id: pageArea
+
+                        x: pageControls.pageLeft - 34
+                        y: pageControls.pageTop
+                        width: pageControls.itemWidth * overlay.canvas.zoom + 34
+                        height: pageControls.itemHeight * overlay.canvas.zoom
+
+                        HoverHandler {
+                            id: pageHover
+                        }
+                    }
+
+                    PageSelectBox {
+                        objectName: "pageSelectBox"
+                        canvas: overlay.canvas
+                        pageId: pageControls.itemId
+                        number: pageControls.number
+                        shown: overlay.editable && (overlay.touch || pageHover.hovered || hovered)
+                            && pageArea.height > 80
+                        x: pageControls.pageLeft - 31
+                        y: pageControls.pageTop + 6
+                    }
                 }
             }
 

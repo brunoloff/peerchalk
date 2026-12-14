@@ -77,6 +77,19 @@ Item {
         }
     }
 
+    // Pages chosen on a page board.
+    Shortcut {
+        sequence: "Alt+Up"
+        enabled: shortcuts.canvas.selectedPages.length > 0
+        onActivated: shortcuts.canvas.moveSelectedPages(true)
+    }
+
+    Shortcut {
+        sequence: "Alt+Down"
+        enabled: shortcuts.canvas.selectedPages.length > 0
+        onActivated: shortcuts.canvas.moveSelectedPages(false)
+    }
+
     Shortcut {
         sequence: "Shift+1"
         onActivated: shortcuts.canvas.fitContent()

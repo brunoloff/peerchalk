@@ -18,7 +18,7 @@ qt_add_qml_module(peerchalk_ui URI PeerChalk VERSION 1.0
     OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/PeerChalk"
     SOURCES
         board_canvas.cpp board_canvas.hpp board_canvas_input.cpp board_canvas_text.cpp
-        board_canvas_pages.cpp board_canvas_page_edits.cpp board_canvas_outline.cpp board_canvas_current.cpp
+        board_canvas_pages.cpp board_canvas_page_edits.cpp board_canvas_page_selection.cpp board_canvas_outline.cpp board_canvas_current.cpp
         board_canvas_pdf.cpp page_overlay_model.cpp
         page_overlay_model.hpp
         board_minimap.cpp board_minimap.hpp
@@ -67,7 +67,7 @@ qt_add_qml_module(peerchalk_ui URI PeerChalk VERSION 1.0
         NetworkPane.qml NetworkSettingsColumn.qml SettingField.qml PaperTab.qml
         ServerListSection.qml ServerRow.qml ServerAddForm.qml ServerListFooter.qml ServerKindLabel.qml
         ServerStatus.qml NetworkSummary.qml NetworkMap.qml MapLines.qml MapLegend.qml MapMethodCard.qml
-        MapDeviceGroup.qml MapAvatar.qml ConnectionChips.qml ColorPalette.qml QuickColors.qml
+        MapDeviceGroup.qml MapAvatar.qml ConnectionChips.qml ColorPalette.qml QuickColors.qml PageSelectBox.qml PageSelectionBar.qml
         ChoiceChip.qml BoardKindCard.qml NewBoardDialog.qml PagePill.qml PageOverlay.qml
         PageGapControls.qml ColumnMenu.qml ColumnRuler.qml PageBoardChrome.qml
         PageOutline.qml

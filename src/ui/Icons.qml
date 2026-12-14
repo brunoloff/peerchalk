@@ -48,5 +48,7 @@ QtObject {
     readonly property string admin: "M5 18.5h14M5 15.5L3.5 7.5l5 3.5L12 5l3.5 6 5-3.5-1.5 8z"
     readonly property string removePerson: "M10 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3 20a7 7 0 0 1 11.5-5.4M17 15l4 4M21 15l-4 4"
     readonly property string settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 5V2.8M12 19v2.2M5 12H2.8M19 12h2.2M7.05 7.05L5.5 5.5M16.95 16.95l1.55 1.55M7.05 16.95L5.5 18.5M16.95 7.05l1.55-1.55"
+    readonly property string arrowUp: "M12 19V5M6 11l6-6 6 6"
+    readonly property string arrowDown: "M12 5v14M6 13l6 6 6-6"
     readonly property string edit: "M15.5 4.5l4 4L9 19H5v-4z"
 }
