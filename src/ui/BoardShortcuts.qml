@@ -1,4 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQml
 
 // The keyboard shortcuts of a board.
 Item {
@@ -49,6 +52,29 @@ Item {
     Shortcut {
         sequence: "Ctrl+0"
         onActivated: shortcuts.canvas.resetView()
+    }
+
+    // 1 to 9 choose the quick colours; with Ctrl they take the current pen colour.
+    Instantiator {
+        model: 9
+
+        delegate: Shortcut {
+            required property int index
+
+            sequence: String(index + 1)
+            onActivated: shortcuts.canvas.penColor = Library.quickColors[index]
+        }
+    }
+
+    Instantiator {
+        model: 9
+
+        delegate: Shortcut {
+            required property int index
+
+            sequence: "Ctrl+" + (index + 1)
+            onActivated: Library.setQuickColor(index + 1, String(shortcuts.canvas.penColor))
+        }
     }
 
     Shortcut {

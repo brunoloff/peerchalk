@@ -50,6 +50,21 @@ TEST_F(IdentityStoreTest, RemembersRecentCustomColours) {
     EXPECT_FALSE(colors.contains(QStringLiteral("#000000"))); // the oldest fell off
 }
 
+TEST_F(IdentityStoreTest, QuickColoursStartWithDefaultsAndAreRemembered) {
+    {
+        IdentityStore store(dir_.path(), QStringLiteral("Me"));
+        ASSERT_EQ(store.quickColors().size(), IdentityStore::quickColorCount);
+        EXPECT_EQ(store.quickColors()[0], QStringLiteral("#1C1B19"));
+        store.setQuickColor(2, QStringLiteral("#abcdef"));
+        EXPECT_THROW(store.setQuickColor(9, QStringLiteral("#000000")), std::invalid_argument);
+        EXPECT_THROW(store.setQuickColor(0, QStringLiteral("red")), std::invalid_argument);
+    }
+    const IdentityStore reloaded(dir_.path(), QStringLiteral("Me"));
+    ASSERT_EQ(reloaded.quickColors().size(), IdentityStore::quickColorCount);
+    EXPECT_EQ(reloaded.quickColors()[2], QStringLiteral("#ABCDEF"));
+    EXPECT_EQ(reloaded.quickColors()[0], QStringLiteral("#1C1B19"));
+}
+
 TEST_F(IdentityStoreTest, RejectsMalformedCustomColours) {
     IdentityStore store(dir_.path(), QStringLiteral("Me"));
     for (const char *bad : {"red", "#12345", "#1234567", "#GGGGGG", "123456#"})

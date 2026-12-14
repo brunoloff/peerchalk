@@ -39,6 +39,13 @@ Verification verificationFromName(const QString &name) {
     return static_cast<Verification>(it - verificationNames.begin());
 }
 
+// Ink, then the palette's strong row: what the keys 1 to 9 choose until you set your own.
+QStringList defaultQuickColors() {
+    return {QStringLiteral("#1C1B19"), QStringLiteral("#DC2626"), QStringLiteral("#EA580C"),
+            QStringLiteral("#CA8A04"), QStringLiteral("#16A34A"), QStringLiteral("#0D9488"),
+            QStringLiteral("#2563EB"), QStringLiteral("#9333EA"), QStringLiteral("#DB2777")};
+}
+
 } // namespace
 
 IdentityStore::IdentityStore(QString directory, const QString &defaultName)
@@ -56,6 +63,12 @@ void IdentityStore::loadProfile(const QString &defaultName) {
         for (const QJsonValue &value : profile->value(QStringLiteral("customColors")).toArray())
             if (isHexColor(value.toString()) && customColors_.size() < maxCustomColors)
                 customColors_.append(value.toString().toUpper());
+    quickColors_ = defaultQuickColors();
+    const QJsonArray quick = profile ? profile->value(QStringLiteral("quickColors")).toArray()
+                                     : QJsonArray();
+    for (qsizetype slot = 0; slot < quick.size() && slot < quickColorCount; ++slot)
+        if (isHexColor(quick[slot].toString()))
+            quickColors_[slot] = quick[slot].toString().toUpper();
     if (displayName_.isEmpty()) {
         displayName_ = requireName(defaultName);
         saveProfile();
@@ -66,7 +79,8 @@ void IdentityStore::saveProfile() const {
     writeJsonObject(QDir(directory_).filePath(QStringLiteral("profile.json")),
                     {{QStringLiteral("name"), displayName_},
                      {QStringLiteral("color"), colorIndex_},
-                     {QStringLiteral("customColors"), QJsonArray::fromStringList(customColors_)}},
+                     {QStringLiteral("customColors"), QJsonArray::fromStringList(customColors_)},
+                     {QStringLiteral("quickColors"), QJsonArray::fromStringList(quickColors_)}},
                     formatVersion, false);
 }
 
@@ -165,6 +179,15 @@ void IdentityStore::addCustomColor(const QString &color) {
     customColors_.prepend(normalized);
     while (customColors_.size() > maxCustomColors)
         customColors_.removeLast();
+    saveProfile();
+}
+
+void IdentityStore::setQuickColor(int slot, const QString &color) {
+    if (slot < 0 || slot >= quickColorCount)
+        throw std::invalid_argument("Quick colours are numbered 1 to 9");
+    if (!isHexColor(color))
+        throw std::invalid_argument("Colours must be #RRGGBB");
+    quickColors_[slot] = color.toUpper();
     saveProfile();
 }
 

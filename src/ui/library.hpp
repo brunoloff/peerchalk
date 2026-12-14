@@ -57,6 +57,8 @@ class Library : public QObject {
     Q_PROPERTY(int colorIndex READ colorIndex WRITE setColorIndex NOTIFY profileChanged)
     // Pen colours picked with the custom colour button, most recent first.
     Q_PROPERTY(QStringList customColors READ customColors NOTIFY customColorsChanged)
+    // The nine colours the keys 1 to 9 choose on a board.
+    Q_PROPERTY(QStringList quickColors READ quickColors NOTIFY quickColorsChanged)
     Q_PROPERTY(QString fingerprint READ fingerprint NOTIFY profileChanged)
     Q_PROPERTY(QString userKey READ userKey NOTIFY profileChanged)
     Q_PROPERTY(QString contactCode READ contactCode NOTIFY profileChanged)
@@ -91,6 +93,7 @@ class Library : public QObject {
     [[nodiscard]] int colorIndex() const { return identity_.colorIndex(); }
     void setColorIndex(int index);
     [[nodiscard]] QStringList customColors() const { return identity_.customColors(); }
+    [[nodiscard]] QStringList quickColors() const { return identity_.quickColors(); }
     [[nodiscard]] QString fingerprint() const;
     [[nodiscard]] QString userKey() const;
     [[nodiscard]] QString contactCode() const;
@@ -213,6 +216,8 @@ class Library : public QObject {
     Q_INVOKABLE void importPeople(const QVariantMap &people);
     // Remembers a pen colour ("#RRGGBB") you picked yourself.
     Q_INVOKABLE void addCustomColor(const QString &color);
+    // Gives key `number` (1 to 9) a colour ("#RRGGBB").
+    Q_INVOKABLE void setQuickColor(int number, const QString &color);
     Q_INVOKABLE void copyToClipboard(const QString &text);
 
     // As an owner, admits someone who presented the board link's token (sync).
@@ -237,6 +242,7 @@ class Library : public QObject {
     void boardChanged(const QUuid &boardId);
     void errorOccurred(const QString &message);
     void customColorsChanged();
+    void quickColorsChanged();
     void blobProgressChanged();
     void pdfAdded(const QString &boardId);
     void pageBoardCreated(const QString &boardId);

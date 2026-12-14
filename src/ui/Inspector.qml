@@ -104,6 +104,11 @@ Rectangle {
             canvas: inspector.canvas
         }
 
+        QuickColors {
+            visible: inspector.drawing
+            canvas: inspector.canvas
+        }
+
         SectionLabel {
             visible: inspector.drawing
             text: qsTr("Width · %1 px").arg(inspector.canvas.penWidth.toFixed(0))

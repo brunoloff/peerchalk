@@ -231,6 +231,11 @@ void Library::addCustomColor(const QString &color) {
         emit customColorsChanged();
 }
 
+void Library::setQuickColor(int number, const QString &color) {
+    if (attempt([&] { identity_.setQuickColor(number - 1, color); }))
+        emit quickColorsChanged();
+}
+
 void Library::setColorIndex(int index) {
     if (attempt([&] { identity_.setColorIndex(index); }))
         emit profileChanged();

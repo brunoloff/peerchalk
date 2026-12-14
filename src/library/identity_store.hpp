@@ -41,6 +41,11 @@ class IdentityStore {
     static constexpr int maxCustomColors = 8;
     [[nodiscard]] const QStringList &customColors() const { return customColors_; }
     void addCustomColor(const QString &color);
+    // The colours the keys 1 to 9 choose ("#RRGGBB"), always quickColorCount of them. Throws
+    // std::invalid_argument for a slot outside 0..8 or anything but "#RRGGBB".
+    static constexpr int quickColorCount = 9;
+    [[nodiscard]] const QStringList &quickColors() const { return quickColors_; }
+    void setQuickColor(int slot, const QString &color);
     [[nodiscard]] QByteArray signingKey() const { return identity_.userKey(); }
     [[nodiscard]] ContactCard contactCard() const { return {signingKey(), displayName_}; }
     // Becomes the user in a transfer code (see UserIdentity::adopt) and takes its name.
@@ -70,6 +75,7 @@ class IdentityStore {
     QString displayName_;
     int colorIndex_{0};
     QStringList customColors_;
+    QStringList quickColors_;
     std::vector<Contact> contacts_;
 };
 
