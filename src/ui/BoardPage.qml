@@ -285,6 +285,7 @@ Item {
             visible: !page.phone
             canvas: canvas
             onPictureRequested: pictures.choose()
+            onHelpRequested: help.toggle()
             anchors.left: parent.left
             anchors.leftMargin: Theme.gap
             anchors.verticalCenter: parent.verticalCenter
@@ -412,5 +413,15 @@ Item {
     BoardShortcuts {
         canvas: canvas
         onPictureRequested: pictures.choose()
+    }
+
+    HelpOverlay {
+        id: help
+
+        objectName: "helpOverlay"
+        anchors.fill: parent
+        z: 10
+        scope: page
+        canvas: canvas
     }
 }

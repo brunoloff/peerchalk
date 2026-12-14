@@ -68,7 +68,7 @@ qt_add_qml_module(peerchalk_ui URI PeerChalk VERSION 1.0
         NetworkPane.qml NetworkSettingsColumn.qml SettingField.qml PaperTab.qml
         ServerListSection.qml ServerRow.qml ServerAddForm.qml ServerListFooter.qml ServerKindLabel.qml
         ServerStatus.qml NetworkSummary.qml NetworkMap.qml MapLines.qml MapLegend.qml MapMethodCard.qml
-        MapDeviceGroup.qml MapAvatar.qml ConnectionChips.qml ColorPalette.qml QuickColors.qml SelectionFrame.qml BoardPictures.qml PageSelectBox.qml PageSelectionBar.qml
+        MapDeviceGroup.qml MapAvatar.qml ConnectionChips.qml ColorPalette.qml QuickColors.qml HelpOverlay.qml HelpNote.qml KeyCap.qml SelectionFrame.qml BoardPictures.qml PageSelectBox.qml PageSelectionBar.qml
         ChoiceChip.qml BoardKindCard.qml NewBoardDialog.qml PagePill.qml PageOverlay.qml
         PageGapControls.qml ColumnMenu.qml ColumnRuler.qml PageBoardChrome.qml
         PageOutline.qml

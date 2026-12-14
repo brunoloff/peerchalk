@@ -10,6 +10,7 @@ Panel {
     required property BoardCanvas canvas
 
     signal pictureRequested
+    signal helpRequested
 
     implicitWidth: column.implicitWidth + 12
     implicitHeight: column.implicitHeight + 12
@@ -64,6 +65,13 @@ Panel {
             iconPath: Icons.undo
             enabled: rail.canvas.canUndo && !rail.canvas.readOnly
             onClicked: rail.canvas.undo()
+        }
+
+        RailButton {
+            objectName: "helpButton"
+            text: qsTr("What is where, and its keys (?)")
+            iconPath: Icons.help
+            onClicked: rail.helpRequested()
         }
     }
 }
