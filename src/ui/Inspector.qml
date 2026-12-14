@@ -155,7 +155,7 @@ Rectangle {
 
         Label {
             Layout.fillWidth: true
-            visible: !inspector.drawing && !inspector.showsPage
+            visible: !inspector.colouring && !inspector.showsPage
             wrapMode: Text.WordWrap
             lineHeight: 1.3
             color: Theme.muted
