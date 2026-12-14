@@ -34,6 +34,8 @@ struct LaidOutBox {
 };
 
 [[nodiscard]] LaidOutBox layOut(const BoardPdfInput &input, const TextBox &box);
+// The pictures on a page ("" for a board without pages), where the input has their images.
+void drawPictures(QPainter &painter, const BoardPdfInput &input, const std::string &page);
 void drawHighlighters(QPainter &painter, const std::vector<Stroke> &strokes);
 void drawPens(QPainter &painter, const std::vector<Stroke> &strokes);
 void drawTextBoxes(QPainter &painter, const std::vector<LaidOutBox> &boxes);

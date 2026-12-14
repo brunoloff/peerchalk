@@ -2,8 +2,10 @@
 
 #include "board/geometry.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace peerchalk {
@@ -44,5 +46,8 @@ class Stroke {
     float width_;
     std::vector<StrokePoint> points_;
 };
+
+// New strokes for the places (indices) of existing ones.
+using StrokeChanges = std::vector<std::pair<std::size_t, Stroke>>;
 
 } // namespace peerchalk

@@ -244,6 +244,7 @@ void BoardCanvas::appendPageSheets(PdfTextureNode *parent) const {
     if (!pattern.dots.empty())
         transform->appendChildNode(
             createDotsNode(pattern.dots, dotPixels / viewport_.scale(), patternDotColor));
+    appendPictures(transform, *parent);
     appendCurrentPageOutline(transform);
     appendSelectedPageOutlines(transform);
     parent->appendChildNode(transform);

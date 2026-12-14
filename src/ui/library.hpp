@@ -4,6 +4,7 @@
 #include "library/identity_store.hpp"
 #include "library/workspace.hpp"
 #include "ui/board_document.hpp"
+#include "ui/picture_cache.hpp"
 #include "ui/row_model.hpp"
 
 #include <QByteArray>
@@ -146,6 +147,15 @@ class Library : public QObject {
     // The same with the PDF's contents; name stands in for a PDF without a title.
     bool addPdf(const QString &boardId, const QByteArray &pdf, const QString &name,
                 const QString &before);
+    // Pictures for boards (library_pictures.cpp). Each stores an image as a blob and returns
+    // {blob, width, height} for BoardCanvas.placePicture, or an empty map after reporting
+    // why not. pastePicture takes the clipboard's picture and returns an empty map, without
+    // a report, when it holds none. pickPicture is for browsers, must run during a click,
+    // and answers with picturePicked.
+    Q_INVOKABLE QVariantMap addPictureFile(const QUrl &file);
+    Q_INVOKABLE QVariantMap pastePicture();
+    Q_INVOKABLE void pickPicture();
+    QVariantMap storePicture(const QByteArray &file);
     [[nodiscard]] BlobStore &blobs() { return blobs_; }
     [[nodiscard]] static bool pdfSupported();
     // A blob arrived from a peer: pages waiting for it are drawn again.
@@ -245,6 +255,7 @@ class Library : public QObject {
     void quickColorsChanged();
     void blobProgressChanged();
     void pdfAdded(const QString &boardId);
+    void picturePicked(const QVariantMap &picture);
     void pageBoardCreated(const QString &boardId);
 
   private:
@@ -273,6 +284,7 @@ class Library : public QObject {
     std::map<QString, QVariantMap> blobProgress_;
     int blobProgressRevision_{0};
     PdfRenderer *pdfRenderer_;
+    PictureCache pictures_{blobs_};
     int workspaceRevision_{0};
     IdentityStore identity_;
     Workspace workspace_;

@@ -74,6 +74,25 @@ TEST(BoardPdf, TextBoxesCountTowardsThePage) {
     EXPECT_NEAR(page.width(), 400.0 * 0.75 + 2 * marginPoints, 1.0);
 }
 
+TEST(BoardPdf, PicturesAreDrawnAndCountTowardsThePage) {
+    Board board;
+    Picture picture;
+    picture.id = "p";
+    picture.blob = "ab12";
+    picture.width = 400.0F;
+    picture.height = 200.0F;
+    board.addPicture(picture);
+    BoardPdfInput input = inputFor(board);
+    const QByteArray without = renderBoardPdf(input); // its image is not here: left out
+    EXPECT_NEAR(mediaBox(without).width(), 400.0 * 0.75 + 2 * marginPoints, 1.0);
+    input.picture = [](const std::string &blob) {
+        QImage image(blob == "ab12" ? QSize(40, 20) : QSize(), QImage::Format_RGB32);
+        image.fill(Qt::red);
+        return image;
+    };
+    EXPECT_GT(renderBoardPdf(input).size(), without.size());
+}
+
 TEST(BoardPdf, EquationsAreDrawnFromTheirFormulas) {
     Board board;
     RichText body = plainRichText(u"x ");

@@ -5,6 +5,7 @@
 #include "board/stroke_builder.hpp"
 #include "board/viewport.hpp"
 #include "ui/board_document.hpp"
+#include "ui/canvas_selection.hpp"
 #include "ui/page_overlay_model.hpp"
 #include "ui/page_scene.hpp"
 #include "ui/text_box_model.hpp"
@@ -65,6 +66,10 @@ class BoardCanvas : public QQuickItem {
     Q_PROPERTY(QVariantList pageOutline READ pageOutline NOTIFY strokesChanged)
     // Page boards: the ids of the pages chosen to move or delete together.
     Q_PROPERTY(QStringList selectedPages READ selectedPages NOTIFY selectedPagesChanged)
+    // The selection tool: the frame around what is chosen and the rectangle being dragged
+    // to choose, both in item coordinates and null when there is none.
+    Q_PROPERTY(QRectF selectionFrame READ selectionFrame NOTIFY selectionChanged)
+    Q_PROPERTY(QRectF selectionBand READ selectionBand NOTIFY selectionChanged)
     Q_PROPERTY(int strokeCount READ strokeCount NOTIFY strokesChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY strokesChanged)
     // Panning and zooming only; a stroke already being drawn may finish.
@@ -78,7 +83,7 @@ class BoardCanvas : public QQuickItem {
     Q_PROPERTY(QString editingTextBox READ editingTextBox NOTIFY editingTextBoxChanged)
 
   public:
-    enum class Tool { Pen, Highlighter, Eraser, Pan, Text };
+    enum class Tool { Pen, Highlighter, Eraser, Pan, Text, Select };
     Q_ENUM(Tool)
 
     explicit BoardCanvas(QQuickItem *parent = nullptr);
@@ -102,6 +107,13 @@ class BoardCanvas : public QQuickItem {
     void setShowCurrentPage(bool show);
     [[nodiscard]] QVariantList pageOutline() const;
     [[nodiscard]] QStringList selectedPages() const;
+    [[nodiscard]] QRectF selectionFrame() const;
+    [[nodiscard]] QRectF selectionBand() const;
+    // For the stroke layers: what is chosen, a count that changes when other things are
+    // chosen, and the chosen strokes as the drag in progress shows them, on the board.
+    [[nodiscard]] const CanvasSelection &selection() const { return selection_; }
+    [[nodiscard]] std::uint64_t selectionVersion() const { return selectionVersion_; }
+    [[nodiscard]] std::vector<Stroke> selectionPreview() const;
     // What of a page board is in view and around it, for drawing.
     [[nodiscard]] PageView pageView() const;
     [[nodiscard]] int strokeCount() const;
@@ -177,6 +189,16 @@ class BoardCanvas : public QQuickItem {
     Q_INVOKABLE void moveSelectedPages(bool up);
     Q_INVOKABLE void removeSelectedPages();
 
+    // The selection tool (board_canvas_selection.cpp). selectAll chooses everything on the
+    // board, or on the current page of a page board.
+    Q_INVOKABLE void deleteSelection();
+    Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE void selectAll();
+    // Puts a picture (a blob holding an image of that many pixels) on the board around the
+    // item position `at`, no larger than fits the view or the page, and chooses it. Returns
+    // false when the board is read-only or has no page for it.
+    Q_INVOKABLE bool placePicture(const QString &blob, qreal width, qreal height, QPointF at);
+
     // Ends the undo step of a change made in several parts, such as a drag.
     Q_INVOKABLE void endTextBoxChange();
     void setTextBoxBody(const QString &id, const RichText &body);
@@ -194,6 +216,7 @@ class BoardCanvas : public QQuickItem {
     void currentPageChanged();
     void showCurrentPageChanged();
     void selectedPagesChanged();
+    void selectionChanged();
     void strokesChanged();
     void viewChanged();
     void textBoxesChanged();
@@ -214,7 +237,7 @@ class BoardCanvas : public QQuickItem {
     void hoverLeaveEvent(QHoverEvent *event) override;
 
   private:
-    enum class Gesture { None, Drawing, Erasing, Panning };
+    enum class Gesture { None, Drawing, Erasing, Panning, Selecting, Transforming };
 
     // pressure is empty for devices without a pressure sensor; toolOverride replaces the
     // current tool for this gesture only.
@@ -267,6 +290,23 @@ class BoardCanvas : public QQuickItem {
     void appendPdfImages(QSGNode *parent, PdfTextureNode &textures,
                          const std::vector<PlacedPage> &pages) const;
     void syncPageOverlay();
+    // The selection tool and pictures (board_canvas_selection.cpp, board_canvas_pictures.cpp).
+    [[nodiscard]] const std::vector<Stroke> &strokesOn(const std::string &page) const;
+    [[nodiscard]] Point originOf(const std::string &page) const;
+    void choose(const std::string &page, std::vector<std::size_t> indices,
+                const std::vector<std::string> &pictures);
+    void selectionUpdated(bool membersChanged);
+    [[nodiscard]] bool selectionStands() const;
+    void refreshSelection();
+    bool pickAt(Point world, bool add);
+    void chooseWithin(const Bounds &band, bool add);
+    void selectPressed(QPointF position, bool add);
+    void selectMoved(QPointF position);
+    void selectReleased(bool add);
+    void commitSelection();
+    void updateSelectionCursor(QPointF position);
+    [[nodiscard]] std::optional<Bounds> pictureArea(const Picture &picture) const;
+    void appendPictures(QSGNode *parent, PdfTextureNode &textures) const;
     // Runs edit on the board's pages unless readOnly, then shows the change.
     template <typename Edit> void editPages(Edit edit);
 
@@ -282,6 +322,12 @@ class BoardCanvas : public QQuickItem {
     QString currentPageId_;
     bool showCurrentPage_{false};
     PageMap pageMap_;
+    CanvasSelection selection_;
+    std::uint64_t selectionVersion_{0};
+    SelectionHandle handle_{SelectionHandle::None};
+    Point gestureStart_{0.0F, 0.0F}; // on the board
+    std::optional<Bounds> band_;     // the rectangle being dragged to choose, on the board
+    bool addToSelection_{false};     // Shift was held when the gesture began
     std::set<std::string> selectedPages_;
     std::string lastSelectedPage_;
     std::vector<TextBox> placedBoxes_;

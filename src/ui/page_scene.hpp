@@ -2,6 +2,7 @@
 
 #include "board/board.hpp"
 #include "board/page_map.hpp"
+#include "ui/canvas_selection.hpp"
 #include "ui/scene_nodes.hpp"
 
 #include <cstdint>
@@ -30,8 +31,11 @@ class PageStrokeNodes {
     static constexpr float minPagePixels = 12.0F;
 
     // Brings root's children up to date; root holds only nodes this object made.
+    // The strokes of `chosen` are left out: their layer draws them apart.
     void update(QSGNode *root, const Board &board, const PageMap &map, const PageView &view,
-                StrokeSelection selection);
+                StrokeSelection selection, const CanvasSelection &chosen = {});
+    // Drops a page's node, so that the next update builds it again.
+    void forget(QSGNode *root, const std::string &pageId);
     // Forgets the nodes, for when root was deleted or emptied elsewhere.
     void reset() { entries_.clear(); }
     [[nodiscard]] std::size_t size() const { return entries_.size(); }

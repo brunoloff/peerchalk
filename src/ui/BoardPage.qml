@@ -142,6 +142,18 @@ Item {
             canvas: canvas
         }
 
+        SelectionFrame {
+            anchors.fill: parent
+            canvas: canvas
+        }
+
+        BoardPictures {
+            id: pictures
+
+            anchors.fill: parent
+            canvas: canvas
+        }
+
         PageBoardChrome {
             id: pageChrome
 
@@ -156,6 +168,7 @@ Item {
         BoardTitlePanel {
             id: titlePanel
 
+            objectName: "boardTitlePanel"
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: Theme.gap
@@ -271,6 +284,7 @@ Item {
         ToolRail {
             visible: !page.phone
             canvas: canvas
+            onPictureRequested: pictures.choose()
             anchors.left: parent.left
             anchors.leftMargin: Theme.gap
             anchors.verticalCenter: parent.verticalCenter
@@ -397,5 +411,6 @@ Item {
 
     BoardShortcuts {
         canvas: canvas
+        onPictureRequested: pictures.choose()
     }
 }

@@ -9,6 +9,8 @@ Panel {
 
     required property BoardCanvas canvas
 
+    signal pictureRequested
+
     implicitWidth: column.implicitWidth + 12
     implicitHeight: column.implicitHeight + 12
     Accessible.role: Accessible.ToolBar
@@ -22,6 +24,7 @@ Panel {
 
         Repeater {
             model: [
+                { tool: BoardCanvas.Select, text: qsTr("Select (S)"), icon: Icons.select },
                 { tool: BoardCanvas.Pen, text: qsTr("Pen (P)"), icon: Icons.pen },
                 { tool: BoardCanvas.Highlighter, text: qsTr("Highlighter (M)"), icon: Icons.highlighter },
                 { tool: BoardCanvas.Text, text: qsTr("Text (T)"), icon: Icons.text },
@@ -32,6 +35,7 @@ Panel {
             delegate: RailButton {
                 required property var modelData
 
+                objectName: "tool" + modelData.tool
                 text: modelData.text
                 iconPath: modelData.icon
                 selected: rail.canvas.tool === modelData.tool
@@ -47,6 +51,15 @@ Panel {
         }
 
         RailButton {
+            objectName: "insertPicture"
+            text: qsTr("Insert picture (I) · or drop or paste one")
+            iconPath: Icons.picture
+            enabled: !rail.canvas.readOnly
+            onClicked: rail.pictureRequested()
+        }
+
+        RailButton {
+            objectName: "undoButton"
             text: qsTr("Undo (Ctrl+Z)")
             iconPath: Icons.undo
             enabled: rail.canvas.canUndo && !rail.canvas.readOnly

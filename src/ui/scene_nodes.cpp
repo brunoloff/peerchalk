@@ -174,6 +174,8 @@ void appendTextBoxNodes(QSGNode *parent, const Board &board) {
     std::vector<Bounds> rects;
     for (const TextBox &box : board.textBoxes())
         rects.push_back(board.textBoxBounds(box));
+    for (const Picture &picture : board.pictures())
+        rects.push_back(picture.bounds());
     if (!rects.empty())
         parent->appendChildNode(createRectsNode(rects, QColor(120, 116, 108, 90)));
 }

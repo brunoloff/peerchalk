@@ -1,6 +1,8 @@
 #include "board/board_pages.hpp"
 #include "ui/library.hpp"
 
+#include <QBuffer>
+#include <QImage>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -24,6 +26,34 @@ Stroke dot(float x) {
 QString role(const RowModel *model, int row, const char *name) {
     const int roleId = model->roleNames().key(name);
     return model->data(model->index(row), roleId).toString();
+}
+
+TEST_F(LibraryTest, StoresPicturesAsBlobsAndRefusesOtherFiles) {
+    Library library(dir_.path());
+    QSignalSpy errors(&library, &Library::errorOccurred);
+    QImage image(40, 30, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    ASSERT_TRUE(image.save(&buffer, "PNG"));
+    const QVariantMap stored = library.storePicture(png);
+    EXPECT_EQ(stored["width"].toInt(), 40);
+    EXPECT_EQ(stored["height"].toInt(), 30);
+    EXPECT_TRUE(library.blobs().has(stored["blob"].toString()));
+    EXPECT_EQ(errors.count(), 0);
+    EXPECT_TRUE(library.storePicture("not a picture").isEmpty());
+    EXPECT_EQ(errors.count(), 1);
+    EXPECT_TRUE(
+        library.addPictureFile(QUrl::fromLocalFile(dir_.filePath("missing.png"))).isEmpty());
+    EXPECT_EQ(errors.count(), 2);
+    QImage huge(6400, 100, QImage::Format_RGB32); // wider than is kept: stored smaller
+    huge.fill(Qt::blue);
+    QByteArray big;
+    QBuffer bigBuffer(&big);
+    bigBuffer.open(QIODevice::WriteOnly);
+    ASSERT_TRUE(huge.save(&bigBuffer, "PNG"));
+    EXPECT_EQ(library.storePicture(big)["width"].toInt(), 3200);
 }
 
 TEST_F(LibraryTest, CreatingAProjectSelectsIt) {

@@ -34,7 +34,10 @@ std::string refusal(PdfError error) {
 
 bool Library::pdfSupported() { return PdfDocument::available(); }
 
-void Library::blobArrived() { pdfRenderer_->forgetFailures(); }
+void Library::blobArrived() {
+    pictures_.forgetMissing();
+    pdfRenderer_->forgetFailures(); // also has canvases draw again
+}
 
 QVariantMap Library::blobProgress(const QString &hash) const {
     const auto found = blobProgress_.find(hash);
@@ -64,7 +67,7 @@ int Library::forgetUnusedBlobs() {
         for (const BoardEntry &board : workspace_.boards()) {
             if (board.deleted())
                 continue;
-            for (const std::string &blob : document(board.id).board().pages().pdfBlobs())
+            for (const std::string &blob : document(board.id).board().blobs())
                 used.insert(QString::fromStdString(blob));
         }
         removed = blobs_.forgetUnused(used, QDateTime::currentDateTimeUtc().addDays(-keptDays));

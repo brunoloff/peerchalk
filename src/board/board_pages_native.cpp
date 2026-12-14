@@ -199,22 +199,32 @@ const Branch *columnItems(const Board::Native &native, const YTransaction *txn,
     return index ? itemsOf(mapAt(native.columns, txn, *index), txn) : nullptr;
 }
 
-void removePageContent(const Board::Native &native, YTransaction *txn, const std::string &pageId) {
-    ymap_remove(native.pageStrokes, txn, pageId.c_str());
-    std::vector<std::string> boxes;
+namespace {
+
+// Removes the maps of `map` (text boxes or pictures) that are on the page.
+void removeOnPage(const Branch *map, YTransaction *txn, const std::string &pageId) {
+    std::vector<std::string> found;
     {
-        const std::unique_ptr<YMapIter, decltype(&ymap_iter_destroy)> entries(
-            ymap_iter(native.textBoxes, txn), ymap_iter_destroy);
+        const std::unique_ptr<YMapIter, decltype(&ymap_iter_destroy)> entries(ymap_iter(map, txn),
+                                                                              ymap_iter_destroy);
         while (YMapEntry *raw = ymap_iter_next(entries.get())) {
             const std::unique_ptr<YMapEntry, decltype(&ymap_entry_destroy)> entry(
                 raw, ymap_entry_destroy);
             if (entry->value->tag == Y_MAP &&
                 mapString(youtput_read_ymap(entry->value), txn, "page") == pageId)
-                boxes.emplace_back(entry->key);
+                found.emplace_back(entry->key);
         }
     }
-    for (const std::string &box : boxes)
-        ymap_remove(native.textBoxes, txn, box.c_str());
+    for (const std::string &id : found)
+        ymap_remove(map, txn, id.c_str());
+}
+
+} // namespace
+
+void removePageContent(const Board::Native &native, YTransaction *txn, const std::string &pageId) {
+    ymap_remove(native.pageStrokes, txn, pageId.c_str());
+    removeOnPage(native.textBoxes, txn, pageId);
+    removeOnPage(native.pictures, txn, pageId);
 }
 
 void removeColumnContent(const Board::Native &native, YTransaction *txn, const Branch *items) {

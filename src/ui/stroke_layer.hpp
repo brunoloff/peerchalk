@@ -31,6 +31,8 @@ class StrokeLayer : public QQuickItem {
 
     bool strokesDirty_{true};
     bool showingPages_{false};
+    std::uint64_t selectionVersion_{0};
+    std::string selectionPage_;
     PageStrokeNodes pages_;
 };
 

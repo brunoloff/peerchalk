@@ -55,7 +55,7 @@ inline constexpr std::size_t maxMergedVertices = 60000;
 void deleteChildren(QSGNode *parent);
 // Replaces parent's children with one node per selected stroke that has points.
 void setStrokeNodes(QSGNode *parent, const std::vector<Stroke> &strokes, StrokeSelection selection);
-// Adds a block standing for each text box, for overviews of the board.
+// Adds a block standing for each text box and picture, for overviews of the board.
 void appendTextBoxNodes(QSGNode *parent, const Board &board);
 [[nodiscard]] QMatrix4x4 viewMatrix(const Viewport &viewport);
 

@@ -17,6 +17,14 @@ void StrokeLayer::markStrokesDirty() {
 }
 
 void StrokeLayer::updateCommitted(QSGNode *committed) {
+    const CanvasSelection &chosen = canvas_.selection();
+    if (canvas_.selectionVersion() != selectionVersion_) { // chosen strokes are drawn apart
+        selectionVersion_ = canvas_.selectionVersion();
+        strokesDirty_ = true;
+        pages_.forget(committed, selectionPage_);
+        pages_.forget(committed, chosen.page);
+        selectionPage_ = chosen.page;
+    }
     if (canvas_.pageBoard() != showingPages_) {
         deleteChildren(committed);
         pages_.reset();
@@ -25,10 +33,13 @@ void StrokeLayer::updateCommitted(QSGNode *committed) {
     }
     if (showingPages_) {
         // Which pages have nodes follows the view, so this runs on every frame.
-        pages_.update(committed, canvas_.board(), canvas_.pageMap(), canvas_.pageView(),
-                      selection_);
+        pages_.update(committed, canvas_.board(), canvas_.pageMap(), canvas_.pageView(), selection_,
+                      chosen);
     } else if (strokesDirty_) {
-        setStrokeNodes(committed, canvas_.board().strokes(), selection_);
+        const std::vector<Stroke> &strokes = canvas_.board().strokes();
+        setStrokeNodes(committed,
+                       chosen.indices.empty() ? strokes : without(strokes, chosen.indices),
+                       selection_);
     }
     strokesDirty_ = false;
 }
@@ -50,6 +61,9 @@ QSGNode *StrokeLayer::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *) {
     const Stroke *drawing = canvas_.activeStroke();
     if (drawing != nullptr && !drawing->points().empty() && selects(selection_, *drawing))
         active->appendChildNode(createStrokeNode(*drawing, strokeColor(*drawing, selection_)));
+    for (const Stroke &stroke : canvas_.selectionPreview())
+        if (selects(selection_, stroke))
+            active->appendChildNode(createStrokeNode(stroke, strokeColor(stroke, selection_)));
     for (const auto &[key, draft] : canvas_.document()->remoteDrafts())
         if (!draft.points().empty() && selects(selection_, draft))
             active->appendChildNode(createStrokeNode(draft, strokeColor(draft, selection_)));

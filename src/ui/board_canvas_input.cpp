@@ -67,7 +67,9 @@ void BoardCanvas::pointerPressed(QPointF position, std::optional<float> pressure
         return;
     }
     lastPosition_ = position;
-    if (tool == Tool::Pan) {
+    if (tool == Tool::Select) {
+        selectPressed(position, addToSelection_);
+    } else if (tool == Tool::Pan) {
         gesture_ = Gesture::Panning;
     } else if (tool == Tool::Eraser) {
         gesture_ = Gesture::Erasing;
@@ -85,6 +87,7 @@ void BoardCanvas::pointerPressed(QPointF position, std::optional<float> pressure
 }
 
 void BoardCanvas::hoverMoveEvent(QHoverEvent *event) {
+    updateSelectionCursor(event->position());
     emit cursorMoved(toQPointF(viewport_.toWorld(toPoint(event->position()))), true);
 }
 
@@ -102,6 +105,8 @@ void BoardCanvas::pointerMoved(QPointF position, std::optional<float> pressure) 
         lastPosition_ = position;
     } else if (gesture_ == Gesture::Drawing) {
         addActivePoint(position, pressure);
+    } else if (gesture_ == Gesture::Selecting || gesture_ == Gesture::Transforming) {
+        selectMoved(position);
     }
 }
 
@@ -112,6 +117,8 @@ void BoardCanvas::pointerReleased(QPointF position, std::optional<float> pressur
         commitStroke(activeStroke_->stroke());
         activeStroke_.reset();
         redrawStrokes();
+    } else if (gesture_ == Gesture::Selecting || gesture_ == Gesture::Transforming) {
+        selectReleased(addToSelection_);
     }
     editableBoard().endGesture();
     gesture_ = Gesture::None;
@@ -123,8 +130,11 @@ void BoardCanvas::pointerCancelled() {
     if (activeStroke_)
         document_->publishDraft(activeStroke_->stroke(), DraftState::Cancelled);
     activeStroke_.reset();
+    band_.reset();
+    selection_.live = {}; // a drag that was not finished changes nothing
     editableBoard().endGesture();
     gesture_ = Gesture::None;
+    selectionUpdated(false);
     activeStrokeUpdated();
 }
 
@@ -150,6 +160,7 @@ void BoardCanvas::eraseAlong(QPointF from, QPointF to) {
 }
 
 void BoardCanvas::mousePressEvent(QMouseEvent *event) {
+    addToSelection_ = event->modifiers().testFlag(Qt::ShiftModifier);
     pointerPressed(event->position(), pressureOf(event->point(0)), toolOverrideFor(*event));
     event->accept();
 }
@@ -179,6 +190,8 @@ void BoardCanvas::touchEvent(QTouchEvent *event) {
         return;
     }
     const QEventPoint &point = event->points().front();
+    if (point.state() == QEventPoint::Pressed)
+        addToSelection_ = false;
     if (point.state() == QEventPoint::Pressed)
         pointerPressed(point.position(), pressureOf(point), std::nullopt);
     else if (point.state() == QEventPoint::Updated)

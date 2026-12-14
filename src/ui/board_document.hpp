@@ -12,6 +12,7 @@
 namespace peerchalk {
 
 class PdfRenderer;
+class PictureCache;
 
 // A board's live Yrs document, shared by everything showing or syncing that board.
 // `changed` is emitted on the next event-loop turn after the strokes change, locally or
@@ -32,6 +33,9 @@ class BoardDocument : public QObject {
     // What draws the PDF pages of page boards; null when nothing does.
     [[nodiscard]] PdfRenderer *pdfRenderer() const { return pdfRenderer_; }
     void setPdfRenderer(PdfRenderer *renderer) { pdfRenderer_ = renderer; }
+    // The images of the board's pictures; null when nothing provides them.
+    [[nodiscard]] PictureCache *pictures() const { return pictures_; }
+    void setPictures(PictureCache *pictures) { pictures_ = pictures; }
 
     // Strokes still being drawn. They are not part of the board: the canvas reports
     // yours to the listener as you draw, and other people's are kept here for display.
@@ -50,6 +54,7 @@ class BoardDocument : public QObject {
     Board board_;
     quint64 revision_{0};
     PdfRenderer *pdfRenderer_{nullptr};
+    PictureCache *pictures_{nullptr};
     bool notifyQueued_{false};
     DraftListener draftListener_;
     std::map<QString, Stroke> remoteDrafts_;

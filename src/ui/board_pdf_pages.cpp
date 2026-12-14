@@ -158,6 +158,7 @@ QByteArray drawPages(const BoardPdfInput &input, const std::vector<ExportPage> &
         painter.save();
         painter.setClipRect(QRectF(0.0, 0.0, pages[i].size.width, pages[i].size.height));
         drawBackground(painter, pages[i]);
+        drawPictures(painter, input, pages[i].id);
         drawHighlighters(painter, strokes);
         drawPens(painter, strokes);
         drawTextBoxes(painter, boxes[pages[i].id]);

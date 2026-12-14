@@ -9,7 +9,7 @@ set(peerchalk_instance_link ../sync/instance_link_web.cpp)
 set(peerchalk_server_checks ../sync/server_checks_web.cpp)
 set(peerchalk_math_engine_source ../math/math_engine_web.cpp)
 if(NOT EMSCRIPTEN)
-    set(peerchalk_native_qml NativeBackupFiles.qml NativeSaveFile.qml NativePdfFile.qml)
+    set(peerchalk_native_qml NativeBackupFiles.qml NativeSaveFile.qml NativePdfFile.qml NativePictureFile.qml)
     set(peerchalk_instance_link ../sync/instance_link_native.cpp)
     set(peerchalk_server_checks ../sync/server_checks_native.cpp)
     set(peerchalk_math_engine_source ../math/math_engine_native.cpp)
@@ -18,12 +18,13 @@ qt_add_qml_module(peerchalk_ui URI PeerChalk VERSION 1.0
     OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/PeerChalk"
     SOURCES
         board_canvas.cpp board_canvas.hpp board_canvas_input.cpp board_canvas_text.cpp
-        board_canvas_pages.cpp board_canvas_page_edits.cpp board_canvas_page_selection.cpp board_canvas_outline.cpp board_canvas_current.cpp
+        board_canvas_pages.cpp board_canvas_page_edits.cpp board_canvas_page_selection.cpp board_canvas_selection.cpp board_canvas_pictures.cpp
+        canvas_selection.cpp picture_cache.cpp board_canvas_outline.cpp board_canvas_current.cpp
         board_canvas_pdf.cpp page_overlay_model.cpp
         page_overlay_model.hpp
         board_minimap.cpp board_minimap.hpp
         conversions.hpp scene_nodes.cpp scene_nodes.hpp stroke_layer.cpp stroke_layer.hpp
-        page_scene.cpp page_scene.hpp pdf_renderer.cpp pdf_renderer.hpp library_pdfs.cpp
+        page_scene.cpp page_scene.hpp pdf_renderer.cpp pdf_renderer.hpp library_pdfs.cpp library_pictures.cpp picture_cache.hpp canvas_selection.hpp
         pdf_textures.cpp pdf_textures.hpp
         board_preview.cpp board_preview.hpp library.cpp library.hpp library_people.cpp
         board_pdf_pages.cpp board_pdf_drawing.hpp
@@ -67,7 +68,7 @@ qt_add_qml_module(peerchalk_ui URI PeerChalk VERSION 1.0
         NetworkPane.qml NetworkSettingsColumn.qml SettingField.qml PaperTab.qml
         ServerListSection.qml ServerRow.qml ServerAddForm.qml ServerListFooter.qml ServerKindLabel.qml
         ServerStatus.qml NetworkSummary.qml NetworkMap.qml MapLines.qml MapLegend.qml MapMethodCard.qml
-        MapDeviceGroup.qml MapAvatar.qml ConnectionChips.qml ColorPalette.qml QuickColors.qml PageSelectBox.qml PageSelectionBar.qml
+        MapDeviceGroup.qml MapAvatar.qml ConnectionChips.qml ColorPalette.qml QuickColors.qml SelectionFrame.qml BoardPictures.qml PageSelectBox.qml PageSelectionBar.qml
         ChoiceChip.qml BoardKindCard.qml NewBoardDialog.qml PagePill.qml PageOverlay.qml
         PageGapControls.qml ColumnMenu.qml ColumnRuler.qml PageBoardChrome.qml
         PageOutline.qml

@@ -100,6 +100,9 @@ class BoardPages {
     // Removes the page's strokes near point (page coordinates) and returns how many; they
     // join the Board's current undo step.
     std::size_t eraseNear(const std::string &pageId, Point point, float radius);
+    // As Board::replaceStrokes and removeStrokes, for the strokes of a page.
+    void replaceStrokes(const std::string &pageId, const StrokeChanges &changes);
+    void removeStrokes(const std::string &pageId, const std::vector<std::size_t> &indices);
 
   private:
     void columnsChanged();

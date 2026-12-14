@@ -82,7 +82,8 @@ bool strokeNear(const Stroke &stroke, Point point, float radius) {
 Board::Board() : native_(std::make_unique<Native>()) {
     native_->doc.reset(newDocument());
     if (!native_->doc || !(native_->strokes = yarray(native_->doc.get(), strokesName)) ||
-        !(native_->textBoxes = ymap(native_->doc.get(), textBoxesName)))
+        !(native_->textBoxes = ymap(native_->doc.get(), textBoxesName)) ||
+        !(native_->pictures = ymap(native_->doc.get(), "pictures")))
         throw std::runtime_error("Yrs board document could not be created");
     const YUndoManagerOptions options{INT_MAX}; // steps end only at yundo_manager_stop
     native_->undo.reset(yundo_manager(&options));
@@ -90,6 +91,7 @@ Board::Board() : native_(std::make_unique<Native>()) {
         throw std::runtime_error("Yrs undo manager could not be created");
     yundo_manager_add_scope(native_->undo.get(), native_->doc.get(), native_->strokes);
     yundo_manager_add_scope(native_->undo.get(), native_->doc.get(), native_->textBoxes);
+    yundo_manager_add_scope(native_->undo.get(), native_->doc.get(), native_->pictures);
     yundo_manager_add_origin(native_->undo.get(), sizeof(boardLocalOrigin) - 1, boardLocalOrigin);
     yarray_observe(native_->strokes, sizeof(observerKey) - 1, observerKey, this,
                    [](void *state, const YArrayEvent *event) {
@@ -108,6 +110,14 @@ Board::Board() : native_(std::make_unique<Native>()) {
                           std::terminate();
                       }
                   });
+    yobserve_deep(native_->pictures, sizeof(observerKey) - 1, observerKey, this,
+                  [](void *state, std::uint32_t, const YEvent *) {
+                      try {
+                          static_cast<Board *>(state)->picturesChanged();
+                      } catch (...) {
+                          std::terminate();
+                      }
+                  });
     pages_ = std::make_unique<BoardPages>(*native_, [this] {
         if (listener_)
             listener_();
@@ -118,6 +128,7 @@ Board::~Board() {
     pages_.reset();
     yunobserve(native_->strokes, sizeof(observerKey) - 1, observerKey);
     yunobserve_deep(native_->textBoxes, sizeof(observerKey) - 1, observerKey);
+    yunobserve_deep(native_->pictures, sizeof(observerKey) - 1, observerKey);
     native_->undo.reset();
 }
 
@@ -154,6 +165,10 @@ std::optional<Bounds> Board::contentBounds() const {
             continue; // in page coordinates; a page board's layout places it
         const Bounds bounds = textBoxBounds(box);
         result = result ? unite(*result, bounds) : bounds;
+    }
+    for (const Picture &picture : pictures()) {
+        if (picture.page.empty())
+            result = result ? unite(*result, picture.bounds()) : picture.bounds();
     }
     return result;
 }

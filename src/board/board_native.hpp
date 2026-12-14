@@ -57,6 +57,7 @@ struct Board::Native {
     std::unique_ptr<YDoc, decltype(&ydoc_destroy)> doc{nullptr, ydoc_destroy};
     Branch *strokes{nullptr};
     Branch *textBoxes{nullptr};
+    Branch *pictures{nullptr};
     Branch *layout{nullptr};      // page boards: {kind}
     Branch *columns{nullptr};     // page boards: the columns and their items
     Branch *pageStrokes{nullptr}; // page boards: page id -> strokes in page coordinates

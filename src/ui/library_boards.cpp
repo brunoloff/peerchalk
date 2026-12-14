@@ -63,6 +63,7 @@ BoardDocument &Library::document(const QUuid &boardId) {
     }
     savedRevisions_[boardId] = document->revision(); // loading is not an edit
     document->setPdfRenderer(pdfRenderer_);
+    document->setPictures(&pictures_);
     document->setDraftListener([this, boardId](const Stroke &stroke, DraftState state) {
         if (draftListener_)
             draftListener_(boardId, stroke, state);

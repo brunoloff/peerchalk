@@ -8,10 +8,43 @@ Item {
     id: shortcuts
 
     required property BoardCanvas canvas
+    // Something is chosen with the selection tool, and no pages are (their keys come first).
+    readonly property bool chosen: (canvas.selectionFrame.width > 0 || canvas.selectionFrame.height > 0)
+                                   && canvas.selectedPages.length === 0
+
+    signal pictureRequested
 
     Shortcut {
         sequences: [StandardKey.Undo]
         onActivated: shortcuts.canvas.undo()
+    }
+
+    Shortcut {
+        sequence: "S"
+        onActivated: shortcuts.canvas.tool = BoardCanvas.Select
+    }
+
+    Shortcut {
+        sequence: "I"
+        enabled: !shortcuts.canvas.readOnly
+        onActivated: shortcuts.pictureRequested()
+    }
+
+    Shortcut {
+        sequences: [StandardKey.SelectAll]
+        onActivated: shortcuts.canvas.selectAll()
+    }
+
+    Shortcut {
+        sequences: ["Delete", "Backspace"]
+        enabled: shortcuts.chosen
+        onActivated: shortcuts.canvas.deleteSelection()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: shortcuts.chosen
+        onActivated: shortcuts.canvas.clearSelection()
     }
 
     Shortcut {

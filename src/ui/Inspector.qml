@@ -24,6 +24,7 @@ Rectangle {
         case BoardCanvas.Highlighter: return qsTr("Highlighter");
         case BoardCanvas.Eraser: return qsTr("Eraser");
         case BoardCanvas.Text: return qsTr("Text");
+        case BoardCanvas.Select: return qsTr("Select");
         default: return qsTr("Pan");
         }
     }
@@ -100,11 +101,13 @@ Rectangle {
         }
 
         ColorPalette {
+            objectName: "colorPalette"
             visible: inspector.drawing
             canvas: inspector.canvas
         }
 
         QuickColors {
+            objectName: "quickColors"
             visible: inspector.drawing
             canvas: inspector.canvas
         }
@@ -115,6 +118,7 @@ Rectangle {
         }
 
         RowLayout {
+            objectName: "penWidths"
             Layout.fillWidth: true
             visible: inspector.drawing
             spacing: 6
@@ -152,7 +156,9 @@ Rectangle {
             wrapMode: Text.WordWrap
             lineHeight: 1.3
             color: Theme.muted
-            text: inspector.canvas.tool === BoardCanvas.Eraser
+            text: inspector.canvas.tool === BoardCanvas.Select
+                ? qsTr("Click a stroke or a picture, or drag a rectangle around several; Shift adds more. Drag what is selected to move it, pull a corner to resize it, or a side to stretch it. Del deletes it.")
+                : inspector.canvas.tool === BoardCanvas.Eraser
                 ? qsTr("Drag across strokes to remove them. Undo brings back everything erased in one drag.")
                 : qsTr("Drag to move around the board. With any tool you can also drag with the right or middle mouse button, scroll to pan, or hold Ctrl and scroll to zoom.")
         }

@@ -65,7 +65,7 @@ std::string insertColumn(const Board::Native &native, YTransaction *txn, std::ui
 [[nodiscard]] const char *backgroundName(PageBackground background);
 [[nodiscard]] const Branch *columnItems(const Board::Native &native, const YTransaction *txn,
                                         const std::string &columnId);
-// Removes a page's strokes and its text boxes.
+// Removes a page's strokes, text boxes and pictures.
 void removePageContent(const Board::Native &native, YTransaction *txn, const std::string &pageId);
 // Removes the content of every page in a column's items.
 void removeColumnContent(const Board::Native &native, YTransaction *txn, const Branch *items);

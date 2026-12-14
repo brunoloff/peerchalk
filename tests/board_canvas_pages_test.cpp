@@ -266,6 +266,24 @@ TEST(PageOverlayRows, ListHeadingsSubheadingsGapsAndNumbersInTheArea) {
     EXPECT_FALSE(model.index(0).data(kind).toString().isEmpty());
 }
 
+TEST_F(BoardCanvasPagesTest, TheSelectionToolMovesAStrokeWithinItsPage) {
+    drag(screen(50.0F, 40.0F), screen(120.0F, 40.0F));
+    ASSERT_EQ(pageStrokes().size(), 1U);
+    canvas_.setTool(BoardCanvas::Tool::Select);
+    drag(screen(85.0F, 40.0F), screen(85.0F, 140.0F));
+    ASSERT_EQ(pageStrokes().size(), 1U);
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0}));
+    EXPECT_NEAR(pageStrokes()[0].points().front().x, 50.0F, 1.5F);
+    EXPECT_NEAR(pageStrokes()[0].points().front().y, 140.0F, 1.5F);
+    ASSERT_TRUE(canvas_.placePicture(QStringLiteral("ab12"), 100, 80, screen(200.0F, 300.0F)));
+    ASSERT_EQ(document_.board().pictures().size(), 1U);
+    EXPECT_EQ(document_.board().pictures()[0].page, page_); // in the page's coordinates
+    EXPECT_NEAR(document_.board().pictures()[0].x, 150.0F, 1.5F);
+    canvas_.selectAll();
+    EXPECT_EQ(canvas_.selection().indices.size(), 1U);
+    EXPECT_EQ(canvas_.selection().pictures.size(), 1U);
+}
+
 TEST(PageStrokeNodes, KeepsNodesForPagesInViewAndRebuildsChangedOnes) {
     Board board;
     board.pages().start(paperA4, "");

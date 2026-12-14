@@ -73,6 +73,7 @@ void BoardCanvas::setTool(Tool tool) {
         return;
     pointerCancelled();
     finishTextEditing();
+    clearSelection();
     tool_ = tool;
     if (tool_ == Tool::Text)
         setCursor(Qt::IBeamCursor);
@@ -220,8 +221,13 @@ QSGNode *BoardCanvas::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *) {
         gridDotSizePx, gridColor_));
     if (pageBoard_) { // pages lie on the dotted desk
         appendPageSheets(grid);
-        grid->endFrame();
+    } else {
+        auto *pictures = new QSGTransformNode;
+        pictures->setMatrix(viewMatrix());
+        appendPictures(pictures, *grid);
+        grid->appendChildNode(pictures);
     }
+    grid->endFrame();
     return grid;
 }
 
@@ -236,6 +242,7 @@ void BoardCanvas::geometryChange(const QRectF &newGeometry, const QRectF &oldGeo
 void BoardCanvas::pdfsArrived() {
     syncPageOverlay();
     requestPdfPages();
+    update(); // pictures waiting for their images are drawn again
 }
 
 void BoardCanvas::viewUpdated() {
@@ -244,6 +251,8 @@ void BoardCanvas::viewUpdated() {
     updateCurrentPage();
     requestPdfPages();
     emit viewChanged();
+    if (!selection_.empty() || band_)
+        emit selectionChanged(); // its frame is in item coordinates
     update();
     highlighterLayer_->update();
     penLayer_->update();
@@ -251,6 +260,7 @@ void BoardCanvas::viewUpdated() {
 
 void BoardCanvas::strokesUpdated() {
     refreshPages();
+    refreshSelection();
     syncPageOverlay();
     updateCurrentPage();
     emit currentPageChanged(); // its number or size may have changed

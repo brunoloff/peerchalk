@@ -22,13 +22,15 @@ float pointSpacing(int detail) {
 
 // The page's strokes in page coordinates, moved onto the page and clipped to it.
 QSGNode *createPageNode(const Board &board, const PlacedPage &page, StrokeSelection selection,
-                        int detail) {
+                        int detail, const CanvasSelection &chosen) {
     auto *move = new QSGTransformNode;
     QMatrix4x4 offset;
     offset.translate(page.bounds.left, page.bounds.top);
     move->setMatrix(offset);
-    QSGNode *mesh =
-        createMergedStrokesNode(board.pages().strokes(page.id), selection, pointSpacing(detail));
+    const std::vector<Stroke> &all = board.pages().strokes(page.id);
+    const bool apart = chosen.page == page.id && !chosen.indices.empty();
+    QSGNode *mesh = createMergedStrokesNode(apart ? without(all, chosen.indices) : all, selection,
+                                            pointSpacing(detail));
     if (mesh == nullptr)
         return move;
     auto *clip = new QSGClipNode;
@@ -65,15 +67,24 @@ void PageStrokeNodes::release(QSGNode *root, const Board &board, const PageMap &
     }
 }
 
+void PageStrokeNodes::forget(QSGNode *root, const std::string &pageId) {
+    const auto entry = entries_.find(pageId);
+    if (entry == entries_.end())
+        return;
+    drop(root, entry->second.node);
+    entries_.erase(entry);
+}
+
 void PageStrokeNodes::update(QSGNode *root, const Board &board, const PageMap &map,
-                             const PageView &view, StrokeSelection selection) {
+                             const PageView &view, StrokeSelection selection,
+                             const CanvasSelection &chosen) {
     const int detail = detailLevel(view.scale);
     release(root, board, map, view, detail);
     for (const PlacedPage &page : map.pagesIn(view.show)) {
         if (entries_.contains(page.id) || page.bounds.height() * view.scale < minPagePixels)
             continue;
         const std::uint64_t version = board.pages().strokesVersion(page.id);
-        QSGNode *node = createPageNode(board, page, selection, detail);
+        QSGNode *node = createPageNode(board, page, selection, detail, chosen);
         root->appendChildNode(node);
         entries_.emplace(page.id, Entry{node, version, page.bounds, detail});
     }

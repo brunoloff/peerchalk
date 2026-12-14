@@ -146,10 +146,22 @@ std::optional<QRectF> contentBounds(const Board &board, const std::vector<LaidOu
         const QSizeF size = laidOut.document->size();
         add(QRectF(laidOut.box->x, laidOut.box->y, laidOut.box->width, size.height()));
     }
+    for (const Picture &picture : board.pictures())
+        add(QRectF(picture.x, picture.y, picture.width, picture.height));
     return bounds;
 }
 
 } // namespace
+
+void drawPictures(QPainter &painter, const BoardPdfInput &input, const std::string &page) {
+    if (!input.picture)
+        return;
+    for (const Picture &picture : input.board->pictures()) {
+        const QImage image = picture.page == page ? input.picture(picture.blob) : QImage();
+        if (!image.isNull())
+            painter.drawImage(QRectF(picture.x, picture.y, picture.width, picture.height), image);
+    }
+}
 
 // Highlighters of one colour are filled together, so that overlaps do not darken, as on screen.
 void drawHighlighters(QPainter &painter, const std::vector<Stroke> &strokes) {
@@ -262,6 +274,7 @@ QByteArray renderBoardPdf(const BoardPdfInput &input) {
     painter.translate(margin, margin);
     painter.scale(scale, scale);
     painter.translate(-content->topLeft());
+    drawPictures(painter, input, {});
     drawHighlighters(painter, input.board->strokes());
     drawPens(painter, input.board->strokes());
     drawTextBoxes(painter, boxes);

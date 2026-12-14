@@ -239,6 +239,7 @@ Item {
 
             Repeater {
                 model: [
+                    { tool: BoardCanvas.Select, text: qsTr("Select"), icon: Icons.select },
                     { tool: BoardCanvas.Pen, text: qsTr("Pen"), icon: Icons.pen },
                     { tool: BoardCanvas.Highlighter, text: qsTr("Highlighter"), icon: Icons.highlighter },
                     { tool: BoardCanvas.Text, text: qsTr("Text"), icon: Icons.text },

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board/picture.hpp"
 #include "board/stroke.hpp"
 #include "board/stroke_codec.hpp"
 #include "board/text_box.hpp"
@@ -10,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -36,7 +38,7 @@ class Board {
 
     // Entries a peer sent that could not be decoded appear as strokes with no points.
     [[nodiscard]] const std::vector<Stroke> &strokes() const { return strokes_; }
-    // Union of all stroke and text box bounds, leaving out boxes on pages; empty when the
+    // Union of all stroke, text box and picture bounds, leaving out those on pages; empty when the
     // board shows nothing.
     [[nodiscard]] std::optional<Bounds> contentBounds() const;
     [[nodiscard]] bool canUndo() const;
@@ -47,6 +49,11 @@ class Board {
     // until endGesture() form one undo step. Throws std::invalid_argument for
     // non-finite input or a negative radius.
     std::size_t eraseNear(Point point, float radius);
+    // For the selection tool: puts new strokes in the place of those at the given indices,
+    // or removes them. Indices past the end are ignored. The changes join the current undo
+    // step until endGesture().
+    void replaceStrokes(const StrokeChanges &changes);
+    void removeStrokes(const std::vector<std::size_t> &indices);
     void endGesture();
     // Reverts this replica's latest step; returns false when there is nothing to undo.
     bool undo();
@@ -65,6 +72,21 @@ class Board {
     // How tall the interface laid the box out; kept on this device only.
     void setTextBoxHeight(const std::string &id, float height);
     [[nodiscard]] Bounds textBoxBounds(const TextBox &box) const;
+
+    // Pictures by id, in the order they lie (the last on top). Like the text boxes, these
+    // read the document and must not be called from the change listener.
+    [[nodiscard]] const std::vector<Picture> &pictures() const;
+    [[nodiscard]] const Picture *picture(const std::string &id) const;
+    // The image blobs the pictures show, and with them the PDFs of a page board: the files
+    // that travel beside the document.
+    [[nodiscard]] std::set<std::string> pictureBlobs() const;
+    [[nodiscard]] std::set<std::string> blobs() const;
+    // One undo step. Throws std::invalid_argument for an invalid picture or an id in use.
+    void addPicture(const Picture &picture);
+    // These change the picture with the id, if it still exists, and join the current undo
+    // step until endGesture(). An invalid frame throws std::invalid_argument.
+    void setPictureFrame(const std::string &id, const Bounds &frame);
+    void removePicture(const std::string &id);
 
     // Synchronisation with peers, using Yrs v1 encodings.
     [[nodiscard]] Bytes stateVector() const;
@@ -98,6 +120,7 @@ class Board {
   private:
     void applyArrayDelta(const void *event);
     void textChanged();
+    void picturesChanged();
     std::size_t eraseTextBoxesNear(Point point, float radius);
 
     std::unique_ptr<Native> native_;
@@ -105,6 +128,8 @@ class Board {
     mutable std::vector<TextBox> textBoxes_;
     mutable bool textBoxesStale_{true};
     std::map<std::string, float> textBoxHeights_;
+    mutable std::vector<Picture> pictures_;
+    mutable bool picturesStale_{true};
     std::function<void()> listener_;
     std::unique_ptr<BoardPages> pages_; // after native_, so it goes first
 };

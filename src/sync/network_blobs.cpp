@@ -31,7 +31,7 @@ void Network::requestMissingBlobs(const PeerId &id, Peer &peer, const QUuid &boa
         return;
     BlobStore &blobs = library_.blobs();
     bool asked = false;
-    for (const std::string &hash : library_.document(board).board().pages().pdfBlobs()) {
+    for (const std::string &hash : library_.document(board).board().blobs()) {
         if (!BlobStore::isHash(QString::fromStdString(hash)) ||
             blobs.has(QString::fromStdString(hash)) || downloads_.contains(hash))
             continue;
@@ -62,7 +62,7 @@ void Network::askAhead(Peer &peer, const std::string &hash, Download &download) 
 
 bool Network::blobSharedWith(const Peer &peer, const std::string &hash) const {
     for (const QUuid &board : syncableBoards(peer)) {
-        if (library_.document(board).board().pages().pdfBlobs().contains(hash))
+        if (library_.document(board).board().blobs().contains(hash))
             return true;
     }
     return false;

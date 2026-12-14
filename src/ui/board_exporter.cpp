@@ -5,6 +5,7 @@
 #include "ui/board_canvas.hpp"
 #include "ui/board_pdf.hpp"
 #include "ui/pdf_renderer.hpp"
+#include "ui/picture_cache.hpp"
 #include "ui/web_files.hpp"
 
 #include <QRegularExpression>
@@ -90,6 +91,10 @@ void BoardExporter::finish() {
         if (const PdfRenderer *pdfs = canvas_->document()->pdfRenderer())
             input.pdfBlob = [&blobs = pdfs->blobs()](const std::string &hash) {
                 return blobs.get(QString::fromStdString(hash));
+            };
+        if (PictureCache *pictures = canvas_->document()->pictures())
+            input.picture = [pictures](const std::string &blob) {
+                return pictures->image(QString::fromStdString(blob));
             };
         deliver_(renderBoardPdf(input));
         ok = true;
