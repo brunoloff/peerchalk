@@ -11,7 +11,7 @@ Item {
     id: page
 
     required property string boardId
-    readonly property string boardName: Library.boardName(boardId)
+    property string boardName: Library.boardName(boardId) // read again when it is renamed
     // "edit", "offline" (no owner connected) or "waiting" (not let in yet).
     property string access: "waiting"
     // Other devices showing this board, from Network.boardPresence.
@@ -79,6 +79,14 @@ Item {
     StackView.onRemoved: {
         Network.setPresence("", Qt.point(0, 0), false);
         Library.saveBoards();
+    }
+
+    Connections {
+        target: Library
+
+        function onWorkspaceChanged() {
+            page.boardName = Library.boardName(page.boardId);
+        }
     }
 
     Connections {

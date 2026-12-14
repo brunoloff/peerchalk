@@ -1,4 +1,5 @@
 #include "main_window_fixture.hpp"
+#include "ui/board_canvas.hpp"
 
 #include <QColor>
 
@@ -19,6 +20,39 @@ TEST_F(MainWindowTest, NumberKeysChooseQuickColoursAndCtrlSetsThem) {
     QTest::keyClick(window_, Qt::Key_1);
     QTest::keyClick(window_, Qt::Key_5);
     EXPECT_EQ(canvas->property("penColor").value<QColor>(), QColor(QStringLiteral("#123456")));
+    for (const QQmlError &warning : warnings_)
+        ADD_FAILURE() << warning.toString().toStdString();
+}
+
+TEST_F(MainWindowTest, DoubleClickingTheTitleRenamesTheBoard) {
+    window_->resize(1280, 800);
+    QQuickItem *page = openNewBoard();
+    ASSERT_NE(page, nullptr);
+    QQuickItem *label = findItem(page, QStringLiteral("boardTitle"));
+    QQuickItem *field = findItem(page, QStringLiteral("boardTitleField"));
+    auto *canvas = qobject_cast<BoardCanvas *>(item("boardCanvas"));
+    ASSERT_TRUE(label != nullptr && field != nullptr && canvas != nullptr);
+    const QString boardId = page->property("boardId").toString();
+    const auto type = [&](const QString &name, Qt::Key last) {
+        const QPoint at = label->mapToScene(QPointF(8, label->height() / 2)).toPoint();
+        QTest::mouseDClick(window_, Qt::LeftButton, Qt::NoModifier, at);
+        ASSERT_TRUE(QTest::qWaitFor([&] { return field->hasActiveFocus(); }));
+        EXPECT_EQ(field->property("selectedText").toString(), library_->boardName(boardId));
+        for (const QChar c : name)
+            QTest::keyClick(window_, c.toLatin1());
+        QTest::keyClick(window_, last);
+        EXPECT_FALSE(field->isVisible());
+    };
+    const BoardCanvas::Tool tool = canvas->tool();
+    type(QStringLiteral("Sums 1"), Qt::Key_Return); // "s" and "1" are typed, not shortcuts
+    EXPECT_EQ(library_->boardName(boardId), QStringLiteral("Sums 1"));
+    EXPECT_EQ(label->property("text").toString(), QStringLiteral("Sums 1"));
+    EXPECT_EQ(page->property("boardName").toString(), QStringLiteral("Sums 1"));
+    EXPECT_EQ(canvas->tool(), tool);
+    type(QStringLiteral("Other"), Qt::Key_Escape); // Esc leaves the name
+    EXPECT_EQ(library_->boardName(boardId), QStringLiteral("Sums 1"));
+    type(QStringLiteral(" "), Qt::Key_Return); // nothing is not a name
+    EXPECT_EQ(library_->boardName(boardId), QStringLiteral("Sums 1"));
     for (const QQmlError &warning : warnings_)
         ADD_FAILURE() << warning.toString().toStdString();
 }

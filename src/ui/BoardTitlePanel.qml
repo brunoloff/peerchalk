@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// The board's name, who else is here, a way back to the project (or to the app that embeds
+// The board's name (double-click to rename it), who else is here, a way back to the project (or to the app that embeds
 // PeerChalk), the connection button and the PDF export, at the top left of the board.
 Panel {
     id: panel
@@ -44,10 +44,9 @@ Panel {
         ColumnLayout {
             spacing: 0
 
-            Label {
-                text: panel.boardName
-                font.weight: Font.DemiBold
-                color: Theme.ink
+            BoardTitle {
+                boardId: panel.boardId
+                boardName: panel.boardName
             }
 
             Label {

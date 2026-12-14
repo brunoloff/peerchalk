@@ -76,7 +76,7 @@ qt_add_qml_module(peerchalk_ui URI PeerChalk VERSION 1.0
         PaperField.qml PaperSegments.qml PageSwatch.qml BackgroundTiles.qml DashedFrame.qml
         PdfExportFlow.qml PageInspector.qml PaperDialog.qml PaperButtonBox.qml
         PdfWaitingPill.qml ExportPagesDialog.qml
-        PhoneBoardChrome.qml PageSheet.qml BoardTitlePanel.qml
+        PhoneBoardChrome.qml PageSheet.qml BoardTitle.qml BoardTitlePanel.qml
         BoardNetworkButton.qml BoardNetworkPane.qml BoardNetworkPeople.qml ConnectionAdvice.qml
         ConnectionLogSection.qml
         AccountsWindow.qml AccountRow.qml AccountMenu.qml AccountChooser.qml ContinueButton.qml
