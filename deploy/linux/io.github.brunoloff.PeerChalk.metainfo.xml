@@ -24,6 +24,13 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.2" date="2026-12-14">
+      <description>
+        <p>A selection tool that moves, resizes and recolours strokes; pictures by button,
+        drop or paste; choosing several pages to move or delete; pen colours on the keys 1
+        to 9; a help overlay; renaming a board from inside it.</p>
+      </description>
+    </release>
     <release version="0.4.1" date="2026-12-05">
       <description>
         <p>One settings dialog per board and project, with clearer role buttons; project

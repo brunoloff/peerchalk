@@ -1,6 +1,23 @@
 A whiteboard that people share directly, computer to computer, with no account and no server
 holding the boards. You can also [try it in the browser](https://brunoloff.github.io/peerchalk/).
 
+## New in 0.4.2
+
+- A selection tool (S): click a stroke or picture, or drag a rectangle around several;
+  Shift adds more and Ctrl+A takes everything. Drag what is selected to move it, pull a
+  corner to resize it or a side to stretch it, nudge it with the arrow keys, pick a colour
+  to recolour its strokes, and press Del to delete it.
+- Pictures: insert one with the new button (I), drop image files on the board, or paste
+  from the clipboard. They lie under the ink, reach the others on the board, and are part
+  of PDF exports.
+- On page boards, tick the circle beside pages to choose several, then move them up or
+  down (Alt+Up, Alt+Down) or delete them together.
+- The keys 1 to 9 pick a pen colour; Ctrl with a number stores the current colour there.
+- A help overlay (?, F1, or the button under the tools) names every part of the board
+  screen and shows its keys.
+- Double-click a board's name, inside the board, to rename it.
+- Works with 0.4.1 on the same boards; older versions keep pictures without showing them.
+
 ## New in 0.4.1
 
 - Each board and project has one settings dialog, opened from the cog on its card or beside
