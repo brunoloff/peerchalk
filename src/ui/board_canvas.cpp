@@ -87,10 +87,11 @@ void BoardCanvas::setPenColor(const QColor &color) {
         qWarning("BoardCanvas: ignoring invalid pen colour");
         return;
     }
-    if (color == penColor_)
-        return;
-    penColor_ = color;
-    emit penColorChanged();
+    if (color != penColor_) {
+        penColor_ = color;
+        emit penColorChanged();
+    }
+    recolorSelection(); // choosing a colour, even the current one, gives it to what is chosen
 }
 
 void BoardCanvas::setPenWidth(qreal width) {

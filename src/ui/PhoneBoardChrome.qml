@@ -27,6 +27,7 @@ Item {
     signal reported(string message)
     // Asks for a PDF to add as a column at the end.
     signal importRequested()
+    signal pictureRequested()
     signal exportColumnRequested(string columnId, string title)
     // The tool's own options: colour and width.
     signal toolOptionsRequested()
@@ -89,6 +90,12 @@ Item {
 
                     PaperMenu {
                         id: boardMenu
+
+                        PaperMenuItem {
+                            text: qsTr("Insert a picture…")
+                            enabled: !chrome.canvas.readOnly
+                            onTriggered: chrome.pictureRequested()
+                        }
 
                         PaperMenuItem {
                             text: qsTr("Export as PDF…")

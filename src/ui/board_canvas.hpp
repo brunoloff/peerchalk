@@ -194,6 +194,8 @@ class BoardCanvas : public QQuickItem {
     Q_INVOKABLE void deleteSelection();
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void selectAll();
+    // Moves what is chosen by that many pixels of the screen, as one undo step.
+    Q_INVOKABLE void nudgeSelection(qreal dx, qreal dy);
     // Puts a picture (a blob holding an image of that many pixels) on the board around the
     // item position `at`, no larger than fits the view or the page, and chooses it. Returns
     // false when the board is read-only or has no page for it.
@@ -304,6 +306,8 @@ class BoardCanvas : public QQuickItem {
     void selectMoved(QPointF position);
     void selectReleased(bool add);
     void commitSelection();
+    void writeSelection(const StrokeChanges &changes);
+    void recolorSelection();
     void updateSelectionCursor(QPointF position);
     [[nodiscard]] std::optional<Bounds> pictureArea(const Picture &picture) const;
     void appendPictures(QSGNode *parent, PdfTextureNode &textures) const;

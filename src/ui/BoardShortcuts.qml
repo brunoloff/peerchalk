@@ -8,8 +8,10 @@ Item {
     id: shortcuts
 
     required property BoardCanvas canvas
+    // While the help overlay shows, Escape is its key.
+    property bool suspended: false
     // Something is chosen with the selection tool, and no pages are (their keys come first).
-    readonly property bool chosen: (canvas.selectionFrame.width > 0 || canvas.selectionFrame.height > 0)
+    readonly property bool chosen: !suspended && (canvas.selectionFrame.width > 0 || canvas.selectionFrame.height > 0)
                                    && canvas.selectedPages.length === 0
 
     signal pictureRequested
@@ -45,6 +47,24 @@ Item {
         sequence: "Escape"
         enabled: shortcuts.chosen
         onActivated: shortcuts.canvas.clearSelection()
+    }
+
+    // The arrow keys nudge what is chosen: a pixel, or ten with Shift.
+    Instantiator {
+        model: [
+            { key: "Left", dx: -1, dy: 0 }, { key: "Right", dx: 1, dy: 0 },
+            { key: "Up", dx: 0, dy: -1 }, { key: "Down", dx: 0, dy: 1 },
+            { key: "Shift+Left", dx: -10, dy: 0 }, { key: "Shift+Right", dx: 10, dy: 0 },
+            { key: "Shift+Up", dx: 0, dy: -10 }, { key: "Shift+Down", dx: 0, dy: 10 }
+        ]
+
+        delegate: Shortcut {
+            required property var modelData
+
+            sequence: modelData.key
+            enabled: shortcuts.chosen
+            onActivated: shortcuts.canvas.nudgeSelection(modelData.dx, modelData.dy)
+        }
     }
 
     Shortcut {

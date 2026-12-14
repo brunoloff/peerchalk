@@ -197,6 +197,7 @@ Item {
             onBack: page.leave()
             onReported: message => exportToast.show(message)
             onImportRequested: pageChrome.importPdf("")
+            onPictureRequested: pictures.choose()
             onExportColumnRequested: (columnId, title) => pageChrome.exportColumn(columnId, title)
             onToolOptionsRequested: {
                 inspector.pageTab = false;
@@ -412,6 +413,7 @@ Item {
 
     BoardShortcuts {
         canvas: canvas
+        suspended: help.shown
         onPictureRequested: pictures.choose()
     }
 

@@ -119,6 +119,49 @@ TEST_F(BoardCanvasSelectionTest, ACornerResizesInProportionAndThickensTheLine) {
     EXPECT_TRUE(canvas_.selectionFrame().isNull());
 }
 
+TEST_F(BoardCanvasSelectionTest, AColourRecoloursAndArrowsNudgeWhatIsChosen) {
+    draw({20, 20}, {60, 20});
+    const std::uint32_t drawn = strokes()[0].argb();
+    canvas_.setPenColor(Qt::red); // nothing is chosen: only the pen changes
+    EXPECT_EQ(strokes()[0].argb(), drawn);
+    drag({40, 20}, {40, 20});
+    canvas_.setPenColor(Qt::red); // the current colour again: what is chosen takes it
+    ASSERT_EQ(strokes().size(), 1U);
+    EXPECT_EQ(strokes()[0].argb(), QColor(Qt::red).rgba());
+    EXPECT_EQ(canvas_.selection().indices.size(), 1U);
+    canvas_.nudgeSelection(10.0, -5.0);
+    EXPECT_FLOAT_EQ(strokes()[0].points().front().x, 30.0F);
+    EXPECT_FLOAT_EQ(strokes()[0].points().front().y, 15.0F);
+    canvas_.undo(); // the nudge
+    canvas_.undo(); // the colour
+    EXPECT_EQ(strokes()[0].argb(), drawn);
+    EXPECT_FLOAT_EQ(strokes()[0].points().front().x, 20.0F);
+    canvas_.setReadOnly(true);
+    canvas_.nudgeSelection(10.0, 0.0);
+    EXPECT_FLOAT_EQ(strokes()[0].points().front().x, 20.0F);
+}
+
+TEST_F(BoardCanvasSelectionTest, ShiftClickingAChosenStrokeDoesNotChooseItTwice) {
+    draw({20, 20}, {60, 20});
+    draw({20, 60}, {60, 60});
+    drag({40, 20}, {40, 20});
+    drag({40, 60}, {40, 60}, Qt::ShiftModifier);
+    drag({40, 20}, {40, 20}, Qt::ShiftModifier);
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1}));
+}
+
+TEST_F(BoardCanvasSelectionTest, DeletingLetsGoWhenTheBoardChangedUnderTheSelection) {
+    draw({20, 20}, {60, 20});
+    draw({20, 60}, {60, 60});
+    drag({40, 60}, {40, 60});
+    ASSERT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{1}));
+    canvas_.document()->board().removeStrokes(
+        std::vector<std::size_t>{0}); // as a peer would, before the canvas hears of it
+    canvas_.deleteSelection();
+    EXPECT_EQ(strokes().size(), 1U); // the stroke now at that place is another one's
+    EXPECT_TRUE(canvas_.selection().empty());
+}
+
 TEST_F(BoardCanvasSelectionTest, PicturesArePlacedToFitThenMovedAndDeletedLikeStrokes) {
     ASSERT_TRUE(canvas_.placePicture(QStringLiteral("ab12"), 400, 300, QPointF(100, 100)));
     ASSERT_EQ(canvas_.board().pictures().size(), 1U);

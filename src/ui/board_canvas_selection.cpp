@@ -102,6 +102,8 @@ std::vector<Stroke> BoardCanvas::selectionPreview() const {
 void BoardCanvas::choose(const std::string &page, std::vector<std::size_t> indices,
                          const std::vector<std::string> &pictures) {
     std::ranges::sort(indices);
+    const auto repeated = std::ranges::unique(indices);
+    indices.erase(repeated.begin(), repeated.end());
     CanvasSelection chosen;
     chosen.page = page;
     const std::vector<Stroke> &strokes = strokesOn(page);
@@ -255,7 +257,7 @@ void BoardCanvas::selectMoved(QPointF position) {
         return;
     }
     const std::optional<Bounds> start = selection_.bounds();
-    if (!start)
+    if (!start || start->right <= start->left || start->bottom <= start->top)
         return;
     if (handle_ == SelectionHandle::Move) {
         selection_.live = {1.0F, 1.0F, world.x - gestureStart_.x, world.y - gestureStart_.y};
@@ -283,17 +285,26 @@ void BoardCanvas::selectReleased(bool add) {
 // Writes what the drag did to the board, as part of the current undo step.
 void BoardCanvas::commitSelection() {
     const Affine live = std::exchange(selection_.live, Affine{});
+    if (!selectionStands()) { // the board changed under it, and its places mean other strokes
+        clearSelection();
+        return;
+    }
     if (live == Affine{} || selection_.empty())
         return;
     StrokeChanges changes;
     for (std::size_t i = 0; i < selection_.indices.size(); ++i)
         changes.emplace_back(selection_.indices[i], transformed(selection_.strokes[i], live));
+    for (const Picture &picture : selection_.pictures)
+        editableBoard().setPictureFrame(picture.id, pictureFrame(picture, live));
+    writeSelection(changes);
+}
+
+// Puts new strokes in the places of chosen ones, and reads back what the board now holds.
+void BoardCanvas::writeSelection(const StrokeChanges &changes) {
     if (selection_.page.empty())
         editableBoard().replaceStrokes(changes);
     else
         editableBoard().pages().replaceStrokes(selection_.page, changes);
-    for (const Picture &picture : selection_.pictures)
-        editableBoard().setPictureFrame(picture.id, pictureFrame(picture, live));
     const std::vector<Stroke> &strokes = strokesOn(selection_.page);
     for (std::size_t i = 0; i < selection_.indices.size(); ++i)
         selection_.strokes[i] = strokes.at(selection_.indices[i]); // as the board keeps them
@@ -304,10 +315,37 @@ void BoardCanvas::commitSelection() {
     selectionUpdated(false);
 }
 
+void BoardCanvas::recolorSelection() {
+    if (readOnly_ || gesture_ != Gesture::None)
+        return;
+    StrokeChanges changes;
+    for (std::size_t i = 0; i < selection_.indices.size(); ++i)
+        if (selection_.strokes[i].argb() != penColor_.rgba())
+            changes.emplace_back(selection_.indices[i],
+                                 recolored(selection_.strokes[i], penColor_.rgba()));
+    if (changes.empty())
+        return;
+    writeSelection(changes);
+    editableBoard().endGesture();
+}
+
+void BoardCanvas::nudgeSelection(qreal dx, qreal dy) {
+    if (readOnly_ || selection_.empty() || gesture_ != Gesture::None)
+        return;
+    selection_.live = {1.0F, 1.0F, static_cast<float>(dx) / viewport_.scale(),
+                       static_cast<float>(dy) / viewport_.scale()};
+    commitSelection();
+    editableBoard().endGesture();
+}
+
 void BoardCanvas::deleteSelection() {
     if (readOnly_ || selection_.empty())
         return;
     pointerCancelled();
+    if (!selectionStands()) {
+        clearSelection();
+        return;
+    }
     if (selection_.page.empty())
         editableBoard().removeStrokes(selection_.indices);
     else

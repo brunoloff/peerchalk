@@ -15,6 +15,9 @@ Rectangle {
     property bool floating: false
     readonly property bool drawing: !pageTab && (canvas.tool === BoardCanvas.Pen
         || canvas.tool === BoardCanvas.Highlighter || canvas.tool === BoardCanvas.Text)
+    // Colours also show for what the selection tool has chosen: picking one recolours it.
+    readonly property bool colouring: drawing || (!pageTab && canvas.tool === BoardCanvas.Select
+        && (canvas.selectionFrame.width > 0 || canvas.selectionFrame.height > 0))
     // Page boards: the Page tab, about the current page and its column, is open.
     property bool pageTab: false
     readonly property bool showsPage: pageTab && canvas.pageBoard
@@ -96,19 +99,19 @@ Rectangle {
         }
 
         SectionLabel {
-            visible: inspector.drawing
+            visible: inspector.colouring
             text: qsTr("Colour")
         }
 
         ColorPalette {
             objectName: "colorPalette"
-            visible: inspector.drawing
+            visible: inspector.colouring
             canvas: inspector.canvas
         }
 
         QuickColors {
             objectName: "quickColors"
-            visible: inspector.drawing
+            visible: inspector.colouring
             canvas: inspector.canvas
         }
 
@@ -157,7 +160,7 @@ Rectangle {
             lineHeight: 1.3
             color: Theme.muted
             text: inspector.canvas.tool === BoardCanvas.Select
-                ? qsTr("Click a stroke or a picture, or drag a rectangle around several; Shift adds more. Drag what is selected to move it, pull a corner to resize it, or a side to stretch it. Del deletes it.")
+                ? qsTr("Click a stroke or a picture, or drag a rectangle around several; Shift adds more. Drag what is selected to move it, pull a corner to resize it, or a side to stretch it. The arrow keys nudge it, a colour recolours its strokes, and Del deletes it.")
                 : inspector.canvas.tool === BoardCanvas.Eraser
                 ? qsTr("Drag across strokes to remove them. Undo brings back everything erased in one drag.")
                 : qsTr("Drag to move around the board. With any tool you can also drag with the right or middle mouse button, scroll to pan, or hold Ctrl and scroll to zoom.")

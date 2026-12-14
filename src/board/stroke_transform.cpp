@@ -33,4 +33,11 @@ Stroke transformed(const Stroke &stroke, const Affine &affine) {
     return result;
 }
 
+Stroke recolored(const Stroke &stroke, std::uint32_t argb) {
+    Stroke result(argb, stroke.width(), stroke.kind());
+    for (const StrokePoint &point : stroke.points())
+        result.addPoint(point);
+    return result;
+}
+
 } // namespace peerchalk

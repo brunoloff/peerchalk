@@ -18,7 +18,7 @@ QImage PictureCache::image(const QString &hash) {
         return {};
     }
     if (images_.size() >= maxImages)
-        images_.clear();
+        images_.erase(images_.begin()); // one makes room; clearing would reread all in view
     images_.insert(hash, image);
     return image;
 }

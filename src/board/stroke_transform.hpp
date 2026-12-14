@@ -25,6 +25,9 @@ struct Affine {
 // The stroke after the affine, its width scaled by widthFactor() (never below minimumWidth).
 [[nodiscard]] Stroke transformed(const Stroke &stroke, const Affine &affine);
 
+// The same stroke in another colour.
+[[nodiscard]] Stroke recolored(const Stroke &stroke, std::uint32_t argb);
+
 inline constexpr float minimumStrokeWidth = 0.25F;
 
 } // namespace peerchalk

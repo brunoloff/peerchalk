@@ -33,7 +33,8 @@ namespace {
 
 // Takes the item at `from` out and puts it back so that it ends up at `to`.
 void moveWithin(const Branch *items, YTransaction *txn, std::uint32_t from, std::uint32_t to) {
-    const std::optional<ColumnItem> item = readItem(mapAt(items, txn, from), txn);
+    const Branch *kept = mapAt(items, txn, from);
+    const std::optional<ColumnItem> item = kept != nullptr ? readItem(kept, txn) : std::nullopt;
     if (!item)
         return; // an entry this version cannot read stays where its writer put it
     yarray_remove_range(items, txn, from, 1);
@@ -46,7 +47,8 @@ void moveWithin(const Branch *items, YTransaction *txn, std::uint32_t from, std:
 // Whether the item at index is one of ids.
 bool chosen(const Branch *items, const YTransaction *txn, std::uint32_t index,
             const std::set<std::string> &ids) {
-    return ids.contains(mapString(mapAt(items, txn, index), txn, "id"));
+    const Branch *map = mapAt(items, txn, index);
+    return map != nullptr && ids.contains(mapString(map, txn, "id"));
 }
 
 // Each run of chosen items trades places with the item above it.
