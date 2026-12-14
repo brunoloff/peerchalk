@@ -44,7 +44,9 @@ AbstractButton {
 
     // A tap handler sees Shift; clicked() does not.
     TapHandler {
+        id: tap
+
         acceptedModifiers: Qt.KeyboardModifierMask
-        onTapped: (point, button) => box.canvas.selectPage(box.pageId, (point.modifiers & Qt.ShiftModifier) !== 0)
+        onTapped: box.canvas.selectPage(box.pageId, (tap.point.modifiers & Qt.ShiftModifier) !== 0)
     }
 }

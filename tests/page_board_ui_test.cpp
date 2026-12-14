@@ -71,8 +71,23 @@ TEST_F(MainWindowTest, ChosenPagesMoveAndDeleteTogether) {
     QQuickItem *bar = item("pageSelectionBar");
     ASSERT_NE(bar, nullptr);
     EXPECT_FALSE(bar->isVisible());
-    QMetaObject::invokeMethod(canvas, "selectPage", Q_ARG(QString, before[1]), Q_ARG(bool, false));
-    QMetaObject::invokeMethod(canvas, "selectPage", Q_ARG(QString, before[2]), Q_ARG(bool, true));
+    // The boxes beside the pages, from the top down; they show under the pointer.
+    QList<QQuickItem *> boxes;
+    findItems(page, QStringLiteral("pageSelectBox"), boxes);
+    ASSERT_EQ(boxes.size(), 3);
+    std::ranges::sort(boxes, {}, [](QQuickItem *box) { return box->mapToScene({0, 0}).y(); });
+    const auto click = [&](QQuickItem *box, Qt::KeyboardModifiers modifiers) {
+        const QPoint at = box->mapToScene(QPointF(box->width() / 2, box->height() / 2)).toPoint();
+        QTest::mouseMove(window_, at);
+        ASSERT_TRUE(QTest::qWaitFor([&] { return box->isVisible(); }));
+        QTest::mouseClick(window_, Qt::LeftButton, modifiers, at);
+    };
+    click(boxes[0], Qt::NoModifier);
+    EXPECT_EQ(canvas->property("selectedPages").toStringList(), QStringList{before[0]});
+    click(boxes[2], Qt::ShiftModifier); // Shift: every page from the first to this one
+    EXPECT_EQ(canvas->property("selectedPages").toStringList().size(), 3);
+    click(boxes[0], Qt::NoModifier); // a second click lets a page go
+    EXPECT_EQ(canvas->property("selectedPages").toStringList().size(), 2);
     EXPECT_EQ(canvas->property("selectedPages").toStringList().size(), 2);
     EXPECT_TRUE(bar->isVisible());
     QTest::keyClick(window_, Qt::Key_Up, Qt::AltModifier);
