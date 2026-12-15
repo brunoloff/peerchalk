@@ -78,6 +78,42 @@ TEST(BoardSelection, ChangesTheStrokesOfAPage) {
     EXPECT_FLOAT_EQ(board.pages().strokes(page)[0].points()[0].x, 60.0F);
 }
 
+TEST(BoardSelection, AddsSeveralStrokesAsOneUndoStep) {
+    Board board;
+    board.addStroke(strokeAt(0.0F, 0.0F));
+    board.addStrokes({strokeAt(10.0F, 0.0F), strokeAt(20.0F, 0.0F)});
+    board.addPictures({pictureAt("a", 0.0F, 0.0F), pictureAt("b", 5.0F, 5.0F)});
+    board.endGesture();
+    ASSERT_EQ(board.strokes().size(), 3U);
+    EXPECT_FLOAT_EQ(board.strokes()[2].points()[0].x, 20.0F);
+    EXPECT_EQ(board.pictures().size(), 2U);
+    ASSERT_TRUE(board.undo()); // the strokes and the pictures together
+    EXPECT_EQ(board.strokes().size(), 1U);
+    EXPECT_TRUE(board.pictures().empty());
+    board.pages().addStrokes("no such page", {strokeAt(0.0F, 0.0F)}); // ignored
+    EXPECT_THROW(board.addPictures({pictureAt("", 0.0F, 0.0F)}), std::invalid_argument);
+}
+
+TEST(BoardPictures, MoveToAnotherPageWithTheirFrame) {
+    Board board;
+    board.pages().start(paperA4, "Notes");
+    const std::string column = board.pages().columns().at(0).id;
+    const std::string first = board.pages().columns().at(0).items.at(0).id;
+    board.pages().insertItem(column, "", ColumnItemKind::Page);
+    const std::string second = board.pages().columns().at(0).items.at(1).id;
+    Picture picture = pictureAt("p", 0.0F, 0.0F);
+    picture.page = first;
+    board.addPicture(picture);
+    board.movePicture("p", second, {10.0F, 20.0F, 110.0F, 70.0F});
+    board.endGesture();
+    EXPECT_EQ(board.picture("p")->page, second);
+    EXPECT_EQ(board.picture("p")->bounds(), (Bounds{10.0F, 20.0F, 110.0F, 70.0F}));
+    board.movePicture("gone", second, {0.0F, 0.0F, 50.0F, 50.0F}); // ignored
+    ASSERT_TRUE(board.undo());
+    EXPECT_EQ(board.picture("p")->page, first);
+    EXPECT_EQ(board.picture("p")->bounds(), (Bounds{0.0F, 0.0F, 100.0F, 50.0F}));
+}
+
 TEST(BoardPictures, AreKeptInOrderAndReachPeers) {
     Board board;
     board.addPicture(pictureAt("b", 0.0F, 0.0F));

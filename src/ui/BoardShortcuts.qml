@@ -44,6 +44,18 @@ Item {
     }
 
     Shortcut {
+        sequences: [StandardKey.Copy]
+        enabled: shortcuts.chosen
+        onActivated: shortcuts.canvas.copySelection()
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Cut]
+        enabled: shortcuts.chosen && !shortcuts.canvas.readOnly
+        onActivated: shortcuts.canvas.cutSelection()
+    }
+
+    Shortcut {
         sequence: "Escape"
         enabled: shortcuts.chosen
         onActivated: shortcuts.canvas.clearSelection()

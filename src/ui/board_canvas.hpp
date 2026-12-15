@@ -20,6 +20,8 @@
 
 #include <optional>
 #include <set>
+#include <string>
+#include <utility>
 
 namespace peerchalk {
 
@@ -196,6 +198,12 @@ class BoardCanvas : public QQuickItem {
     Q_INVOKABLE void selectAll();
     // Moves what is chosen by that many pixels of the screen, as one undo step.
     Q_INVOKABLE void nudgeSelection(qreal dx, qreal dy);
+    // Copy, cut and paste of what is chosen (board_canvas_placing.cpp). pasteSelection puts
+    // what was copied around a position of the item and chooses it; it returns false when
+    // the clipboard holds no selection, or the board is read-only.
+    Q_INVOKABLE void copySelection();
+    Q_INVOKABLE void cutSelection();
+    Q_INVOKABLE bool pasteSelection(QPointF at);
     // Puts a picture (a blob holding an image of that many pixels) on the board around the
     // item position `at`, no larger than fits the view or the page, and chooses it. Returns
     // false when the board is read-only or has no page for it.
@@ -309,6 +317,13 @@ class BoardCanvas : public QQuickItem {
     void writeSelection(const StrokeChanges &changes);
     void recolorSelection();
     void updateSelectionCursor(QPointF position);
+    // Moving what is chosen to another page, and pasting (board_canvas_placing.cpp).
+    [[nodiscard]] std::optional<std::string> landingPage(const Affine &live) const;
+    void moveSelectionTo(const std::string &page, const Affine &live);
+    void appendAndChoose(const std::string &page, const std::vector<Stroke> &strokes,
+                         const std::vector<std::string> &pictures);
+    [[nodiscard]] std::optional<std::pair<std::string, Affine>> pastePlace(QPointF at,
+                                                                           const Bounds &bounds);
     [[nodiscard]] std::optional<Bounds> pictureArea(const Picture &picture) const;
     void appendPictures(QSGNode *parent, PdfTextureNode &textures) const;
     // Runs edit on the board's pages unless readOnly, then shows the change.
@@ -329,9 +344,11 @@ class BoardCanvas : public QQuickItem {
     CanvasSelection selection_;
     std::uint64_t selectionVersion_{0};
     SelectionHandle handle_{SelectionHandle::None};
-    Point gestureStart_{0.0F, 0.0F}; // on the board
-    std::optional<Bounds> band_;     // the rectangle being dragged to choose, on the board
-    bool addToSelection_{false};     // Shift was held when the gesture began
+    Point gestureStart_{0.0F, 0.0F};     // on the board
+    std::optional<Bounds> band_;         // the rectangle being dragged to choose, on the board
+    bool addToSelection_{false};         // Shift was held when the gesture began
+    std::optional<QPointF> lastPasteAt_; // pastes at one position step away from each other
+    int pasteRepeat_{0};
     std::set<std::string> selectedPages_;
     std::string lastSelectedPage_;
     std::vector<TextBox> placedBoxes_;

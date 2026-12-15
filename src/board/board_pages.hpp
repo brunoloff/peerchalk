@@ -103,6 +103,8 @@ class BoardPages {
     // As Board::replaceStrokes and removeStrokes, for the strokes of a page.
     void replaceStrokes(const std::string &pageId, const StrokeChanges &changes);
     void removeStrokes(const std::string &pageId, const std::vector<std::size_t> &indices);
+    // As Board::addStrokes; a page that does not exist gets none.
+    void addStrokes(const std::string &pageId, const std::vector<Stroke> &strokes);
 
   private:
     void columnsChanged();

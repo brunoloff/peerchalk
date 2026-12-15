@@ -2,7 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Putting pictures on a board: chosen from a file, dropped onto the board, or pasted.
+// Putting pictures on a board: chosen from a file, dropped onto the board, or pasted. Paste
+// also brings back what was copied with the selection tool.
 Item {
     id: pictures
 
@@ -32,8 +33,10 @@ Item {
             pictures.canvas.placePicture(picture.blob, picture.width, picture.height, at);
     }
 
+    // A selection copied from a board comes first; otherwise the clipboard's picture.
     function paste() {
-        pictures.place(Library.pastePicture(), pictures.middle);
+        if (!pictures.canvas.pasteSelection(pictures.middle))
+            pictures.place(Library.pastePicture(), pictures.middle);
     }
 
     Loader {

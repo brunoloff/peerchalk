@@ -43,6 +43,12 @@ struct CanvasSelection {
     [[nodiscard]] bool holdsPicture(const std::string &id) const;
 };
 
+// The area strokes and pictures cover together; nullopt when there are none.
+[[nodiscard]] std::optional<Bounds> boundsOf(const std::vector<Stroke> &strokes,
+                                             const std::vector<Picture> &pictures);
+// A picture's frame after the affine, kept within the sizes pictures may have.
+[[nodiscard]] Bounds pictureFrame(const Picture &picture, const Affine &affine);
+
 // Sides shorter than this on screen have no handle in their middle: it would crowd the corners.
 inline constexpr qreal minSideForHandle = 44.0;
 

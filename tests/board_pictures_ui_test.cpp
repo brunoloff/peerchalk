@@ -67,5 +67,30 @@ TEST_F(MainWindowTest, PicturesComeFromDroppedFilesAndTheClipboard) {
         ADD_FAILURE() << warning.toString().toStdString();
 }
 
+TEST_F(MainWindowTest, TheKeysCopyCutAndPasteWhatIsChosen) {
+    window_->resize(1100, 760);
+    ASSERT_NE(openNewBoard(), nullptr);
+    auto *canvas = qobject_cast<BoardCanvas *>(item("boardCanvas"));
+    ASSERT_NE(canvas, nullptr);
+    QImage image(120, 80, QImage::Format_RGB32);
+    image.fill(Qt::darkGreen);
+    const QString file = dataDir_.filePath(QStringLiteral("copied.png"));
+    ASSERT_TRUE(image.save(file));
+    dropFiles(window_, {QUrl::fromLocalFile(file)}, QPoint(500, 400)); // and it is chosen
+    ASSERT_EQ(canvas->board().pictures().size(), 1U);
+    QTest::keyClick(window_, Qt::Key_C, Qt::ControlModifier);
+    QTest::keyClick(window_, Qt::Key_V, Qt::ControlModifier);
+    ASSERT_EQ(canvas->board().pictures().size(), 2U);
+    EXPECT_EQ(canvas->board().pictures()[1].blob, canvas->board().pictures()[0].blob);
+    EXPECT_NE(canvas->board().pictures()[1].id, canvas->board().pictures()[0].id);
+    QTest::keyClick(window_, Qt::Key_X, Qt::ControlModifier); // the copy is the one chosen
+    EXPECT_EQ(canvas->board().pictures().size(), 1U);
+    QTest::keyClick(window_, Qt::Key_C, Qt::ControlModifier); // nothing chosen: nothing copied
+    QTest::keyClick(window_, Qt::Key_V, Qt::ControlModifier);
+    EXPECT_EQ(canvas->board().pictures().size(), 2U); // what was cut is still there to paste
+    for (const QQmlError &warning : warnings_)
+        ADD_FAILURE() << warning.toString().toStdString();
+}
+
 } // namespace
 } // namespace peerchalk

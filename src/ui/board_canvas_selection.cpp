@@ -49,14 +49,6 @@ Qt::CursorShape cursorFor(SelectionHandle handle) {
     return Qt::ArrowCursor;
 }
 
-// A picture's frame after the affine, kept within the sizes pictures may have.
-Bounds pictureFrame(const Picture &picture, const Affine &affine) {
-    Bounds frame = affine.apply(picture.bounds());
-    frame.right = frame.left + std::clamp(frame.width(), Picture::minSize, Picture::maxSize);
-    frame.bottom = frame.top + std::clamp(frame.height(), Picture::minSize, Picture::maxSize);
-    return frame;
-}
-
 } // namespace
 
 const std::vector<Stroke> &BoardCanvas::strokesOn(const std::string &page) const {
@@ -291,6 +283,13 @@ void BoardCanvas::commitSelection() {
     }
     if (live == Affine{} || selection_.empty())
         return;
+    const std::optional<std::string> page = landingPage(live);
+    if (!page || *page != selection_.page) {
+        if (page)
+            moveSelectionTo(*page, live);
+        selectionUpdated(false); // dropped beside the pages, it is back where it was
+        return;
+    }
     StrokeChanges changes;
     for (std::size_t i = 0; i < selection_.indices.size(); ++i)
         changes.emplace_back(selection_.indices[i], transformed(selection_.strokes[i], live));

@@ -54,6 +54,8 @@ class Board {
     // step until endGesture().
     void replaceStrokes(const StrokeChanges &changes);
     void removeStrokes(const std::vector<std::size_t> &indices);
+    // Adds strokes at the end, as a paste does; they too join the current undo step.
+    void addStrokes(const std::vector<Stroke> &strokes);
     void endGesture();
     // Reverts this replica's latest step; returns false when there is nothing to undo.
     bool undo();
@@ -86,6 +88,10 @@ class Board {
     // These change the picture with the id, if it still exists, and join the current undo
     // step until endGesture(). An invalid frame throws std::invalid_argument.
     void setPictureFrame(const std::string &id, const Bounds &frame);
+    // Puts the picture on another page (none, on an infinite board) with a frame there.
+    void movePicture(const std::string &id, const std::string &page, const Bounds &frame);
+    // As addPicture for several, without ending the undo step.
+    void addPictures(const std::vector<Picture> &pictures);
     void removePicture(const std::string &id);
 
     // Synchronisation with peers, using Yrs v1 encodings.

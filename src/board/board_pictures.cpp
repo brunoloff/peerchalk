@@ -46,6 +46,29 @@ void writeFrame(const Branch *map, YTransaction *txn, const Picture &picture) {
     ymap_insert(map, txn, "height", &height);
 }
 
+void writePage(const Branch *map, YTransaction *txn, const std::string &page) {
+    if (page.empty()) {
+        ymap_remove(map, txn, "page");
+        return;
+    }
+    const YInput input = yinput_string(page.c_str());
+    ymap_insert(map, txn, "page", &input);
+}
+
+void insertPicture(const Branch *pictures, YTransaction *txn, const Picture &picture,
+                   double order) {
+    const YInput input = yinput_ymap(nullptr, nullptr, 0);
+    ymap_insert(pictures, txn, picture.id.c_str(), &input);
+    const Output created(ymap_get(pictures, txn, picture.id.c_str()), youtput_destroy);
+    const Branch *map = youtput_read_ymap(created.get());
+    writeFrame(map, txn, picture);
+    const YInput blob = yinput_string(picture.blob.c_str());
+    const YInput rank = yinput_float(order);
+    ymap_insert(map, txn, "blob", &blob);
+    ymap_insert(map, txn, "order", &rank);
+    writePage(map, txn, picture.page);
+}
+
 } // namespace
 
 void Board::picturesChanged() {
@@ -96,29 +119,20 @@ std::set<std::string> Board::blobs() const {
 }
 
 void Board::addPicture(const Picture &picture) {
-    if (picture.id.empty() || picture.blob.empty() || !validFrame(picture))
-        throw std::invalid_argument("Picture id, image or frame is invalid");
-    if (this->picture(picture.id) != nullptr)
-        throw std::invalid_argument("A picture with this id already exists");
-    const double order = pictures().empty() ? 1.0 : pictures().back().order + 1.0;
-    {
-        const BoardTransaction txn = native_->write(true);
-        const YInput input = yinput_ymap(nullptr, nullptr, 0);
-        ymap_insert(native_->pictures, txn.get(), picture.id.c_str(), &input);
-        const Output created(ymap_get(native_->pictures, txn.get(), picture.id.c_str()),
-                             youtput_destroy);
-        const Branch *map = youtput_read_ymap(created.get());
-        writeFrame(map, txn.get(), picture);
-        const YInput blob = yinput_string(picture.blob.c_str());
-        const YInput rank = yinput_float(order);
-        ymap_insert(map, txn.get(), "blob", &blob);
-        ymap_insert(map, txn.get(), "order", &rank);
-        if (!picture.page.empty()) {
-            const YInput page = yinput_string(picture.page.c_str());
-            ymap_insert(map, txn.get(), "page", &page);
-        }
-    }
+    addPictures({picture});
     endGesture();
+}
+
+void Board::addPictures(const std::vector<Picture> &added) {
+    for (const Picture &picture : added) {
+        if (picture.id.empty() || picture.blob.empty() || !validFrame(picture))
+            throw std::invalid_argument("Picture id, image or frame is invalid");
+        if (this->picture(picture.id) != nullptr)
+            throw std::invalid_argument("A picture with this id already exists");
+        const double order = pictures().empty() ? 1.0 : pictures().back().order + 1.0;
+        const BoardTransaction txn = native_->write(true);
+        insertPicture(native_->pictures, txn.get(), picture, order);
+    }
 }
 
 void Board::setPictureFrame(const std::string &id, const Bounds &frame) {
@@ -135,6 +149,15 @@ void Board::setPictureFrame(const std::string &id, const Bounds &frame) {
     const BoardTransaction txn = native_->write(true);
     const Output map(ymap_get(native_->pictures, txn.get(), id.c_str()), youtput_destroy);
     writeFrame(youtput_read_ymap(map.get()), txn.get(), changed);
+}
+
+void Board::movePicture(const std::string &id, const std::string &page, const Bounds &frame) {
+    setPictureFrame(id, frame);
+    if (picture(id) == nullptr)
+        return;
+    const BoardTransaction txn = native_->write(true);
+    const Output map(ymap_get(native_->pictures, txn.get(), id.c_str()), youtput_destroy);
+    writePage(youtput_read_ymap(map.get()), txn.get(), page);
 }
 
 void Board::removePicture(const std::string &id) {

@@ -44,7 +44,10 @@ Bounds cornerDragged(const Bounds &start, Handle handle, Point pointer, float mi
 
 } // namespace
 
-std::optional<Bounds> CanvasSelection::bounds() const {
+std::optional<Bounds> CanvasSelection::bounds() const { return boundsOf(strokes, pictures); }
+
+std::optional<Bounds> boundsOf(const std::vector<Stroke> &strokes,
+                               const std::vector<Picture> &pictures) {
     std::optional<Bounds> result;
     for (const Stroke &stroke : strokes) {
         if (const std::optional<Bounds> own = stroke.bounds())
@@ -53,6 +56,13 @@ std::optional<Bounds> CanvasSelection::bounds() const {
     for (const Picture &picture : pictures)
         result = result ? unite(*result, picture.bounds()) : picture.bounds();
     return result;
+}
+
+Bounds pictureFrame(const Picture &picture, const Affine &affine) {
+    Bounds frame = affine.apply(picture.bounds());
+    frame.right = frame.left + std::clamp(frame.width(), Picture::minSize, Picture::maxSize);
+    frame.bottom = frame.top + std::clamp(frame.height(), Picture::minSize, Picture::maxSize);
+    return frame;
 }
 
 bool CanvasSelection::holdsPicture(const std::string &id) const {
