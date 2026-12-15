@@ -57,6 +57,37 @@ TEST_F(MainWindowTest, DoubleClickingTheTitleRenamesTheBoard) {
         ADD_FAILURE() << warning.toString().toStdString();
 }
 
+TEST_F(MainWindowTest, TheSelectionToolOffersWhatARectangleSelects) {
+    window_->resize(1280, 800);
+    QQuickItem *page = openNewBoard();
+    ASSERT_NE(page, nullptr);
+    QQuickItem *mode = findItem(page, QStringLiteral("selectMode"));
+    auto *canvas = qobject_cast<BoardCanvas *>(item("boardCanvas"));
+    ASSERT_TRUE(mode != nullptr && canvas != nullptr);
+    EXPECT_FALSE(mode->isVisible()); // the pen has no such choice
+    QTest::keyClick(window_, Qt::Key_S);
+    ASSERT_TRUE(mode->isVisible());
+    EXPECT_FALSE(canvas->property("selectTouching").toBool());
+    const auto click = [&](qreal share) {
+        const QPointF at(mode->width() * share, mode->height() / 2);
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::NoModifier, mode->mapToScene(at).toPoint());
+    };
+    click(0.75);
+    EXPECT_TRUE(canvas->property("selectTouching").toBool());
+    click(0.25);
+    EXPECT_FALSE(canvas->property("selectTouching").toBool());
+    // With something chosen the colours show too, and the panel still fits the window.
+    ASSERT_TRUE(canvas->placePicture(QStringLiteral("ab12"), 40, 30, QPointF(300, 300)));
+    QQuickItem *map = findItem(page, QStringLiteral("panelNavigator"));
+    ASSERT_NE(map, nullptr);
+    QTest::qWait(50);
+    EXPECT_TRUE(mode->isVisible());
+    EXPECT_LE(map->mapToScene(QPointF(0, map->height())).y(), window_->height());
+    EXPECT_GE(mode->mapToScene(QPointF(0, 0)).y(), 0.0);
+    for (const QQmlError &warning : warnings_)
+        ADD_FAILURE() << warning.toString().toStdString();
+}
+
 TEST_F(MainWindowTest, TheHelpOverlayPointsAtTheToolsAndClosesOnEscape) {
     window_->resize(1280, 800);
     QQuickItem *page = openNewBoard();

@@ -152,4 +152,46 @@ bool within(const Bounds &inner, const Bounds &outer) {
            inner.bottom <= outer.bottom;
 }
 
+bool overlap(const Bounds &a, const Bounds &b) {
+    return a.left <= b.right && b.left <= a.right && a.top <= b.bottom && b.top <= a.bottom;
+}
+
+namespace {
+
+// Narrows the part t0..t1 of a line to where start + t * step lies within low..high;
+// false when no part is left.
+bool clipped(float start, float step, float low, float high, float &t0, float &t1) {
+    if (step == 0.0F)
+        return start >= low && start <= high;
+    const float a = (low - start) / step;
+    const float b = (high - start) / step;
+    t0 = std::max(t0, std::min(a, b));
+    t1 = std::min(t1, std::max(a, b));
+    return t0 <= t1;
+}
+
+bool segmentCrosses(const StrokePoint &from, const StrokePoint &to, const Bounds &area) {
+    float t0 = 0.0F;
+    float t1 = 1.0F;
+    return clipped(from.x, to.x - from.x, area.left, area.right, t0, t1) &&
+           clipped(from.y, to.y - from.y, area.top, area.bottom, t0, t1);
+}
+
+} // namespace
+
+bool touches(const Stroke &stroke, const Bounds &area) {
+    const std::optional<Bounds> bounds = stroke.bounds();
+    if (!bounds || !overlap(*bounds, area))
+        return false;
+    const float half = stroke.width() / 2.0F;
+    const Bounds reach{area.left - half, area.top - half, area.right + half, area.bottom + half};
+    const std::vector<StrokePoint> &points = stroke.points();
+    if (points.size() == 1)
+        return segmentCrosses(points.front(), points.front(), reach);
+    for (std::size_t i = 1; i < points.size(); ++i)
+        if (segmentCrosses(points[i - 1], points[i], reach))
+            return true;
+    return false;
+}
+
 } // namespace peerchalk

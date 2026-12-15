@@ -160,7 +160,7 @@ void BoardCanvas::eraseAlong(QPointF from, QPointF to) {
 }
 
 void BoardCanvas::mousePressEvent(QMouseEvent *event) {
-    addToSelection_ = event->modifiers().testFlag(Qt::ShiftModifier);
+    addToSelection_ = (event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier)) != 0;
     pointerPressed(event->position(), pressureOf(event->point(0)), toolOverrideFor(*event));
     event->accept();
 }

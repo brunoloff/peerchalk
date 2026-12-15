@@ -18,6 +18,7 @@ Rectangle {
     // Colours also show for what the selection tool has chosen: picking one recolours it.
     readonly property bool colouring: drawing || (!pageTab && canvas.tool === BoardCanvas.Select
         && (canvas.selectionFrame.width > 0 || canvas.selectionFrame.height > 0))
+    readonly property bool selecting: !pageTab && canvas.tool === BoardCanvas.Select
     // Page boards: the Page tab, about the current page and its column, is open.
     property bool pageTab: false
     readonly property bool showsPage: pageTab && canvas.pageBoard
@@ -153,6 +154,22 @@ Rectangle {
             color: Theme.muted
         }
 
+        SectionLabel {
+            visible: inspector.selecting
+            text: qsTr("A rectangle selects")
+        }
+
+        PaperSegments {
+            objectName: "selectMode"
+            Layout.fillWidth: true
+            visible: inspector.selecting
+            stretch: true
+            choices: [{value: "covered", text: qsTr("What it covers")},
+                      {value: "touched", text: qsTr("What it touches")}]
+            value: inspector.canvas.selectTouching ? "touched" : "covered"
+            onChosen: value => inspector.canvas.selectTouching = value === "touched"
+        }
+
         Label {
             Layout.fillWidth: true
             visible: !inspector.colouring && !inspector.showsPage
@@ -160,7 +177,7 @@ Rectangle {
             lineHeight: 1.3
             color: Theme.muted
             text: inspector.canvas.tool === BoardCanvas.Select
-                ? qsTr("Click a stroke or a picture, or drag a rectangle around several; Shift adds more. Drag what is selected to move it, pull a corner to resize it, or a side to stretch it. The arrow keys nudge it, a colour recolours its strokes, and Del deletes it.")
+                ? qsTr("Click a stroke or a picture, or drag a rectangle around several; Shift or Ctrl adds more. Drag what is selected to move it, pull a corner to resize it, or a side to stretch it. The arrow keys nudge it, a colour recolours its strokes, and Del deletes it.")
                 : inspector.canvas.tool === BoardCanvas.Eraser
                 ? qsTr("Drag across strokes to remove them. Undo brings back everything erased in one drag.")
                 : qsTr("Drag to move around the board. With any tool you can also drag with the right or middle mouse button, scroll to pan, or hold Ctrl and scroll to zoom.")

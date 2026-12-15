@@ -36,6 +36,25 @@ TEST(CanvasSelectionFrame, CornersKeepProportionsAndSidesStretch) {
               (Bounds{0.0F, 0.0F, 10.0F, 5.0F}));
 }
 
+TEST(CanvasSelectionFrame, AStrokeTouchesAnAreaItsLineCrosses) {
+    Stroke diagonal(0xFF000000U, 2.0F);
+    diagonal.addPoint({0.0F, 0.0F, 1.0F});
+    diagonal.addPoint({100.0F, 100.0F, 1.0F});
+    EXPECT_TRUE(touches(diagonal, {40.0F, 40.0F, 60.0F, 60.0F}));   // through its middle
+    EXPECT_TRUE(touches(diagonal, {90.0F, 90.0F, 200.0F, 200.0F})); // one end inside
+    // Inside the stroke's bounds, but the line passes it by.
+    EXPECT_FALSE(touches(diagonal, {70.0F, 10.0F, 90.0F, 30.0F}));
+    EXPECT_TRUE(touches(diagonal, {50.5F, 49.0F, 60.0F, 49.5F})); // within half its width
+    EXPECT_FALSE(touches(diagonal, {200.0F, 200.0F, 300.0F, 300.0F}));
+    Stroke dot(0xFF000000U, 2.0F);
+    dot.addPoint({10.0F, 10.0F, 1.0F});
+    EXPECT_TRUE(touches(dot, {0.0F, 0.0F, 20.0F, 20.0F}));
+    EXPECT_FALSE(touches(dot, {30.0F, 30.0F, 40.0F, 40.0F}));
+    EXPECT_FALSE(touches(Stroke(0xFF000000U, 2.0F), {0.0F, 0.0F, 20.0F, 20.0F})); // no points
+    EXPECT_TRUE(overlap({0.0F, 0.0F, 10.0F, 10.0F}, {5.0F, 5.0F, 20.0F, 20.0F}));
+    EXPECT_FALSE(overlap({0.0F, 0.0F, 10.0F, 10.0F}, {11.0F, 0.0F, 20.0F, 10.0F}));
+}
+
 class BoardCanvasSelectionTest : public ::testing::Test {
   protected:
     void SetUp() override {
@@ -148,6 +167,44 @@ TEST_F(BoardCanvasSelectionTest, ShiftClickingAChosenStrokeDoesNotChooseItTwice)
     drag({40, 60}, {40, 60}, Qt::ShiftModifier);
     drag({40, 20}, {40, 20}, Qt::ShiftModifier);
     EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1}));
+}
+
+TEST_F(BoardCanvasSelectionTest, ARectangleCanChooseWhatItTouchesInsteadOfWhatItCovers) {
+    draw({20, 20}, {60, 20});
+    draw({20, 100}, {180, 100});
+    ASSERT_TRUE(canvas_.placePicture(QStringLiteral("ab12"), 40, 30, QPointF(150, 150)));
+    canvas_.clearSelection();
+    drag({5, 5}, {80, 120}); // covers the first stroke, crosses the second
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0}));
+    canvas_.setProperty("selectTouching", true);
+    canvas_.clearSelection(); // or the drag would begin on the frame's corner
+    drag({5, 5}, {80, 120});
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1}));
+    EXPECT_TRUE(canvas_.selection().pictures.empty());
+    drag({190, 190}, {160, 160}); // a corner of the picture
+    EXPECT_TRUE(canvas_.selection().indices.empty());
+    EXPECT_EQ(canvas_.selection().pictures.size(), 1U);
+    drag({100, 30}, {120, 60}); // touches nothing
+    EXPECT_TRUE(canvas_.selection().empty());
+}
+
+TEST_F(BoardCanvasSelectionTest, DraggingWithShiftOrCtrlAddsToWhatIsChosen) {
+    draw({20, 20}, {60, 20});
+    draw({20, 60}, {60, 60});
+    draw({20, 100}, {60, 100});
+    drag({40, 20}, {40, 20});
+    drag({10, 50}, {70, 70}, Qt::ControlModifier); // a rectangle around the second
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1}));
+    // Begun on a chosen stroke, the drag still chooses more instead of moving it.
+    drag({40, 60}, {70, 110}, Qt::ShiftModifier);
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1}));
+    EXPECT_FLOAT_EQ(strokes()[1].points().front().y, 60.0F);
+    drag({10, 90}, {70, 110}, Qt::ShiftModifier);
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1, 2}));
+    drag({150, 150}, {180, 180}, Qt::ControlModifier); // around nothing: all stay chosen
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1, 2}));
+    drag({40, 100}, {40, 100}, Qt::ControlModifier); // Ctrl+click adds like Shift+click
+    EXPECT_EQ(canvas_.selection().indices, (std::vector<std::size_t>{0, 1, 2}));
 }
 
 TEST_F(BoardCanvasSelectionTest, DeletingLetsGoWhenTheBoardChangedUnderTheSelection) {

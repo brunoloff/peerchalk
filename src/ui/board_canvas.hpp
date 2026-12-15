@@ -72,6 +72,8 @@ class BoardCanvas : public QQuickItem {
     // to choose, both in item coordinates and null when there is none.
     Q_PROPERTY(QRectF selectionFrame READ selectionFrame NOTIFY selectionChanged)
     Q_PROPERTY(QRectF selectionBand READ selectionBand NOTIFY selectionChanged)
+    // Whether a dragged rectangle chooses everything it touches, or only what it covers.
+    Q_PROPERTY(bool selectTouching MEMBER selectTouching_ NOTIFY selectTouchingChanged)
     Q_PROPERTY(int strokeCount READ strokeCount NOTIFY strokesChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY strokesChanged)
     // Panning and zooming only; a stroke already being drawn may finish.
@@ -227,6 +229,7 @@ class BoardCanvas : public QQuickItem {
     void showCurrentPageChanged();
     void selectedPagesChanged();
     void selectionChanged();
+    void selectTouchingChanged();
     void strokesChanged();
     void viewChanged();
     void textBoxesChanged();
@@ -344,9 +347,10 @@ class BoardCanvas : public QQuickItem {
     CanvasSelection selection_;
     std::uint64_t selectionVersion_{0};
     SelectionHandle handle_{SelectionHandle::None};
-    Point gestureStart_{0.0F, 0.0F};     // on the board
-    std::optional<Bounds> band_;         // the rectangle being dragged to choose, on the board
-    bool addToSelection_{false};         // Shift was held when the gesture began
+    Point gestureStart_{0.0F, 0.0F}; // on the board
+    std::optional<Bounds> band_;     // the rectangle being dragged to choose, on the board
+    bool addToSelection_{false};     // Shift or Ctrl was held when the gesture began
+    bool selectTouching_{false};
     std::optional<QPointF> lastPasteAt_; // pastes at one position step away from each other
     int pasteRepeat_{0};
     std::set<std::string> selectedPages_;

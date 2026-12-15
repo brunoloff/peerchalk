@@ -72,7 +72,7 @@ Item {
         { name: qsTr("What you selected"), parts: [qsTr("drag to move, pull a corner to resize"), "Del", "Esc"] },
         { name: "", parts: ["Arrows", qsTr("nudge it  ·  a colour recolours it")] },
         { name: "", parts: ["Ctrl C", "Ctrl X", "Ctrl V", qsTr("copy, cut, paste")] },
-        { name: qsTr("Select more"), parts: ["Shift", qsTr("+ click  ·  everything"), "Ctrl A"] },
+        { name: qsTr("Select more"), parts: ["Shift", qsTr("or"), "Ctrl", qsTr("+ click or drag  ·  everything"), "Ctrl A"] },
         { name: qsTr("Pictures"), parts: [qsTr("drop a file on the board, or paste"), "Ctrl V"] },
         { name: qsTr("Pages"), pages: true,
           parts: [qsTr("tick the circle beside a page, then"), "Alt ↑", "Alt ↓", "Del"] }

@@ -66,5 +66,8 @@ inline constexpr qreal minSideForHandle = 44.0;
                                           const std::vector<std::size_t> &indices);
 [[nodiscard]] bool sameStroke(const Stroke &a, const Stroke &b);
 [[nodiscard]] bool within(const Bounds &inner, const Bounds &outer);
+[[nodiscard]] bool overlap(const Bounds &a, const Bounds &b);
+// Whether any part of the stroke's line, as wide as it is drawn, lies in the area.
+[[nodiscard]] bool touches(const Stroke &stroke, const Bounds &area);
 
 } // namespace peerchalk

@@ -17,7 +17,8 @@ constexpr qreal handleReachPx = 11.0;
 constexpr float hitRadiusPx = 6.0F;
 constexpr float minSelectionPx = 12.0F;
 constexpr qreal framePaddingPx = 6.0;
-constexpr qreal minFramePx = 30.0; // a thin line still gets a frame that can be grabbed
+constexpr qreal minFramePx = 30.0;   // a thin line still gets a frame that can be grabbed
+constexpr float clickSlackPx = 3.0F; // a press that travels no further is a click
 
 // The frame drawn around an area of the screen: a little larger, and never tiny.
 QRectF framed(const QRectF &area) {
@@ -186,8 +187,9 @@ bool BoardCanvas::pickAt(Point world, bool add) {
     return true;
 }
 
-// Chooses what lies wholly inside a rectangle of the board; on a page board, on the page
-// where the drag began or else the first page the rectangle touches.
+// Chooses what lies wholly inside a rectangle of the board, or with selectTouching what it
+// touches; on a page board, on the page where the drag began or else the first page the
+// rectangle touches.
 void BoardCanvas::chooseWithin(const Bounds &band, bool add) {
     std::optional<PlacedPage> placed;
     if (pageBoard_) {
@@ -207,11 +209,12 @@ void BoardCanvas::chooseWithin(const Bounds &band, bool add) {
     const std::vector<Stroke> &strokes = strokesOn(page);
     for (std::size_t i = 0; i < strokes.size(); ++i) {
         const std::optional<Bounds> bounds = strokes[i].bounds();
-        if (bounds && within(*bounds, local))
+        if (bounds && (selectTouching_ ? touches(strokes[i], local) : within(*bounds, local)))
             indices.push_back(i);
     }
     for (const Picture &picture : board().pictures())
-        if (picture.page == page && within(picture.bounds(), local))
+        if (picture.page == page &&
+            (selectTouching_ ? overlap(picture.bounds(), local) : within(picture.bounds(), local)))
             pictures.push_back(picture.id);
     if (add && page == selection_.page) {
         indices.insert(indices.end(), selection_.indices.begin(), selection_.indices.end());
@@ -226,8 +229,9 @@ void BoardCanvas::chooseWithin(const Bounds &band, bool add) {
 
 void BoardCanvas::selectPressed(QPointF position, bool add) {
     gestureStart_ = viewport_.toWorld(toPoint(position));
+    // With Shift or Ctrl a drag always chooses more, also when it begins on something.
     handle_ = add ? SelectionHandle::None : handleAt(selectionFrame(), position, handleReachPx);
-    if (handle_ == SelectionHandle::None && pickAt(gestureStart_, add))
+    if (handle_ == SelectionHandle::None && !add && pickAt(gestureStart_, false))
         handle_ = SelectionHandle::Move;
     if (handle_ != SelectionHandle::None) {
         gesture_ = Gesture::Transforming;
@@ -267,7 +271,10 @@ void BoardCanvas::selectMoved(QPointF position) {
 void BoardCanvas::selectReleased(bool add) {
     if (gesture_ == Gesture::Selecting) {
         const Bounds band = *std::exchange(band_, std::nullopt);
-        chooseWithin(band, add);
+        const float slack = clickSlackPx / viewport_.scale();
+        const bool click = band.width() <= slack && band.height() <= slack;
+        if (!(add && click && pickAt(gestureStart_, true)))
+            chooseWithin(band, add);
         selectionUpdated(false);
         return;
     }
