@@ -1,6 +1,17 @@
 A whiteboard that people share directly, computer to computer, with no account and no server
 holding the boards. You can also [try it in the browser](https://brunoloff.github.io/peerchalk/).
 
+## New in 0.4.3
+
+- Copy, cut and paste what the selection tool chose (Ctrl+C, Ctrl+X, Ctrl+V), also from
+  one board to another. A paste lands in the middle of the view, already selected.
+- A selection dragged onto another page of a page board now moves there, instead of
+  disappearing.
+- The selection tool has an option: a rectangle selects what it covers, or everything it
+  touches.
+- Shift or Ctrl while dragging a rectangle adds to what is already selected.
+- Works with 0.4.2 on the same boards.
+
 ## New in 0.4.2
 
 - A selection tool (S): click a stroke or picture, or drag a rectangle around several;

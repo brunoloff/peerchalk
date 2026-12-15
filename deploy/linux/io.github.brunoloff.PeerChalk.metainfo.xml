@@ -24,6 +24,12 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.3" date="2026-12-15">
+      <description>
+        <p>Copy, cut and paste selections; selections move between pages; a rectangle can
+        select everything it touches; Shift or Ctrl while dragging adds to the selection.</p>
+      </description>
+    </release>
     <release version="0.4.2" date="2026-12-14">
       <description>
         <p>A selection tool that moves, resizes and recolours strokes; pictures by button,
