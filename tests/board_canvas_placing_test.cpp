@@ -4,6 +4,7 @@
 
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QImage>
 #include <QQuickWindow>
 #include <QTest>
 
@@ -59,6 +60,13 @@ TEST(SelectionClipboard, IsFoundByItsNameWhereOnlyTextSurvives) {
     EXPECT_EQ(copiedSelection()->strokes.size(), 1U);
     clipboard->setText(QStringLiteral("something copied later"));
     EXPECT_FALSE(copiedSelection().has_value());
+    // A browser that refused the write still shows what was there before: the copy stands,
+    // unless that is a picture.
+    ASSERT_TRUE(copiedSelectionIn(clipboard->mimeData(), true).has_value());
+    QImage image(4, 4, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    clipboard->setImage(image);
+    EXPECT_FALSE(copiedSelectionIn(clipboard->mimeData(), true).has_value());
 }
 
 class BoardCanvasClipboardTest : public ::testing::Test {

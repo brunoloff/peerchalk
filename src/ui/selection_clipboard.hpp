@@ -5,6 +5,8 @@
 
 #include <QByteArray>
 
+class QMimeData;
+
 #include <optional>
 #include <vector>
 
@@ -30,5 +32,10 @@ inline constexpr char selectionMimeType[] = "application/x-peerchalk-selection";
 void copyToClipboard(const CopiedSelection &selection);
 // The selection on the clipboard; nullopt when something else was copied since.
 [[nodiscard]] std::optional<CopiedSelection> copiedSelection();
+// As copiedSelection, for the given clipboard contents. Where writing to the clipboard can
+// be refused (a browser without the permission), `writesMayFail` makes what this app
+// copied last stand unless the clipboard holds a picture, which is then newer or wanted.
+[[nodiscard]] std::optional<CopiedSelection> copiedSelectionIn(const QMimeData *data,
+                                                               bool writesMayFail);
 
 } // namespace peerchalk

@@ -117,13 +117,23 @@ void copyToClipboard(const CopiedSelection &selection) {
 }
 
 std::optional<CopiedSelection> copiedSelection() {
-    const QMimeData *data = QGuiApplication::clipboard()->mimeData();
+#ifdef Q_OS_WASM
+    const bool writesMayFail = true;
+#else
+    const bool writesMayFail = false;
+#endif
+    return copiedSelectionIn(QGuiApplication::clipboard()->mimeData(), writesMayFail);
+}
+
+std::optional<CopiedSelection> copiedSelectionIn(const QMimeData *data, bool writesMayFail) {
     if (data == nullptr)
         return std::nullopt;
     if (data->hasFormat(QLatin1StringView(selectionMimeType)))
         return decodeSelection(data->data(QLatin1StringView(selectionMimeType)));
     const OwnCopy &own = ownCopy();
-    if (!own.name.isEmpty() && data->text() == own.name)
+    if (own.name.isEmpty())
+        return std::nullopt;
+    if (data->text() == own.name || (writesMayFail && !data->hasImage()))
         return own.selection;
     return std::nullopt;
 }
